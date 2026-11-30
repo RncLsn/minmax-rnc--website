@@ -1903,16 +1903,13 @@ html:not(.js) .rnc-diagram .dg-title .dg-cap-text > [data-cap="2"] { display: no
 .op-phrase { border-radius: 0.3em 0.3em 0 0; } /* square bottom: a straight dotted underline */
 /* Tags: a tinted chip in the concept's colour, in place of the dotted underline */
 .term { text-decoration: none; padding: 0 0.22em; border-radius: 0.3em; background: color-mix(in srgb, var(--term-c, var(--ours-mark)) 20%, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.term:hover, .term:focus-visible { background: color-mix(in srgb, var(--term-c, var(--ours-mark)) 34%, transparent); }
 .op-phrase { border-bottom: 0; border-radius: 0.3em; padding: 0.04em 0.28em; }
 .op-phrase[data-concept="minmax-algebra"] { background: color-mix(in srgb, var(--ours-bar) 24%, transparent); }
 .op-phrase[data-concept="arithmetic-ops"] { background: color-mix(in srgb, var(--classic-op) 16%, transparent); }
 .alg-toggle { border-bottom: 0; padding: 0 0.22em; border-radius: 0.3em; background: color-mix(in srgb, var(--ours-mark) 20%, transparent); }
-.alg-toggle:hover { background: color-mix(in srgb, var(--ours-mark) 34%, transparent); }
 h2:not(.sub-inline) .sec-t > .sec-sub { flex-basis: 100%; } /* not fitting beside the title (with its separator): always on a line of its own */
 /* Tags as a marker stripe: the tint starts a little below the top of the letters (like min / max in the card) */
 .term, .alg-toggle, .op-phrase { --hl: color-mix(in srgb, var(--term-c, var(--ours-mark)) 24%, transparent); background: linear-gradient(transparent 30%, var(--hl) 30%); border-radius: 0.15em; }
-.term:hover, .term:focus-visible, .alg-toggle:hover { --hl: color-mix(in srgb, var(--term-c, var(--ours-mark)) 40%, transparent); }
 .alg-toggle { --term-c: var(--ours-mark); }
 .op-phrase[data-concept="minmax-algebra"] { --hl: color-mix(in srgb, var(--ours-bar) 30%, transparent); background: linear-gradient(transparent 30%, var(--hl) 30%); }
 .op-phrase[data-concept="arithmetic-ops"] { --hl: color-mix(in srgb, var(--classic-op) 20%, transparent); background: linear-gradient(transparent 30%, var(--hl) 30%); }
@@ -1941,7 +1938,6 @@ h2:not(.sub-inline) .sec-t > .sec-sub { flex-basis: 100%; } /* not fitting besid
 /* tags: crisp letters on a lighter stripe (a darker ink than the text around, so the tint never dulls them) */
 .term, .op-phrase, .alg-toggle { color: color-mix(in srgb, currentColor 40%, var(--ink)) !important; }
 .term, .alg-toggle { --hl: color-mix(in srgb, var(--term-c, var(--ours-mark)) 17%, transparent); }
-.term:hover, .term:focus-visible, .alg-toggle:hover { --hl: color-mix(in srgb, var(--term-c, var(--ours-mark)) 30%, transparent); }
 .op-phrase[data-concept="minmax-algebra"] { --hl: color-mix(in srgb, var(--ours-bar) 22%, transparent); }
 .op-phrase[data-concept="arithmetic-ops"] { --hl: color-mix(in srgb, var(--classic-op) 15%, transparent); }
 /* results: subsection headers in the style of the section's subtitle ("Only MinMax RNCs score 100% …") */
@@ -2000,3 +1996,14 @@ h3.results-sub::before { left: -0.5rem; right: -0.5rem; } @media (max-width: 44r
 h3.results-sub::before { left: -0.3rem; right: -0.3rem; } @media (max-width: 44rem) { h3.results-sub::before { left: -0.15rem; right: -0.15rem; } }
 h3.results-sub::before { left: -0.18rem; right: -0.18rem; } @media (max-width: 44rem) { h3.results-sub::before { left: -0.1rem; right: -0.1rem; } }
 h3.results-sub::before { left: -2px; right: -2px; } @media (max-width: 44rem) { h3.results-sub::before { left: -2px; right: -2px; } }
+pre.bib { background: var(--card); border: 1px solid var(--line); } /* white like its card, set off by a hairline */
+pre.bib { background: color-mix(in srgb, var(--ink) 4%, var(--card)); border-color: color-mix(in srgb, var(--ink) 8%, var(--card)); } /* a faint neutral grey */
+pre.bib { background: color-mix(in srgb, var(--ours-mark) 7%, var(--card)); border-color: color-mix(in srgb, var(--ours-mark) 22%, var(--card)); } /* a faint yellow */
+/* no hover effect on tags: the stripe stays as it is */
+.term:hover, .term:focus-visible, .alg-toggle:hover { --hl: color-mix(in srgb, var(--term-c, var(--ours-mark)) 17%, transparent); }
+.op-phrase[data-concept="minmax-algebra"]:is(:hover, :focus-visible) { --hl: color-mix(in srgb, var(--ours-bar) 22%, transparent); }
+.op-phrase[data-concept="arithmetic-ops"]:is(:hover, :focus-visible) { --hl: color-mix(in srgb, var(--classic-op) 15%, transparent); }
+#expressivity-more-2 em { font-style: normal; font-weight: 600; } /* key terms in semibold rather than italic */
+/* group-free / group-based inside running text: a highlighter stripe in the badge colour (the results note keeps badges, as a legend) */
+.card-foot .ability-badge { --hl: color-mix(in srgb, var(--ability-c) 18%, transparent); display: inline; padding: 0; border-radius: 0.08em; font-size: inherit; font-weight: inherit; line-height: inherit; box-shadow: none; color: color-mix(in srgb, currentColor 40%, var(--ink)); background: linear-gradient(transparent 21%, var(--hl) 21%, var(--hl) 98%, transparent 98%); white-space: nowrap; }
+.card-foot .ability-badge.group { --hl: color-mix(in srgb, var(--ability-g) 18%, transparent); box-shadow: none; color: color-mix(in srgb, currentColor 40%, var(--ink)); background: linear-gradient(transparent 21%, var(--hl) 21%, var(--hl) 98%, transparent 98%); }
