@@ -66,6 +66,46 @@ function stepperState() {
   show(urlState.get('notation', ['minmax', 'algebra'], 'algebra'));
 })();
 
+// ---------- MinMax RNC diagram: one or two layers (two neurons each) ----------
+// Pre-drawn variants (.dg-view[data-dg="layers-2"]); without JS only the default (1 layer) shows.
+(function () {
+  const fig = document.getElementById('rnc-diagram');
+  if (!fig) return;
+  const views = Array.from(fig.querySelectorAll('.dg-view'));
+  const groups = Array.from(fig.querySelectorAll('.dg-controls .tabs'));
+  if (!views.length || !groups.length) return;
+  const cap = fig.querySelector('.dg-cap-text');
+  const more2 = fig.querySelector('.dg-more-2');
+  const state = { layers: '1', neurons: '2' };
+  function show() {
+    groups.forEach((g) => g.querySelectorAll('button').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.layers === state.layers));
+    }));
+    const key = state.layers + '-' + state.neurons;
+    views.forEach((v) => { v.hidden = v.dataset.dg !== key; });
+    // both phrasings share one slot sized to the longer, so the centred line (and the switch) never shifts
+    if (cap) cap.querySelectorAll('[data-cap]').forEach((c) => c.classList.toggle('dg-cap-off', c.dataset.cap !== state.layers));
+    if (more2) more2.hidden = state.layers !== '2';
+  }
+  groups.forEach((g) => {
+    g.hidden = false;
+    const nojs = fig.querySelector('.dg-nojs');
+    if (nojs) nojs.hidden = true; // the switch replaces the plain "one"
+    g.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || !('layers' in b.dataset)) return;
+      // keep the caption (and the switch under the pointer) in place: the diagram grows or shrinks above it
+      const capLine = b.closest('.see-more-line') || b;
+      const before = capLine.getBoundingClientRect().top;
+      state.layers = b.dataset.layers;
+      show();
+      const delta = capLine.getBoundingClientRect().top - before;
+      if (delta) window.scrollBy({ top: delta, behavior: 'instant' });
+    });
+  });
+  show();
+})();
+
 // (the two-entry neuron's "Try it" lives in tryit2d.js)
 
 // ---------- comparison table: expandable rows, at most one open ----------
@@ -643,7 +683,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     });
   }
   new MutationObserver(fit).observe(card, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
-  // footer rows (compare with linear recurrence, the MinMax algebra): an accordion, at most one open
+  // footer rows (compare with linear recurrence, the MinMax algebra, the widget): each opens and closes on its own
   const rows = Array.from(card.querySelectorAll('.recur-foot .compare-toggle')).map((btn) => ({ btn, panel: document.getElementById(btn.getAttribute('aria-controls')) })).filter((r) => r.panel);
   const set = (row, open) => {
     row.btn.setAttribute('aria-expanded', String(open));
@@ -659,9 +699,17 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     set(row, false);
     row.btn.addEventListener('click', () => {
       const open = row.btn.getAttribute('aria-expanded') !== 'true';
-      if (open) rows.forEach((r) => { if (r !== row) set(r, false); });
-      set(row, open);
+      // keep the clicked row where it is on screen while panels above it collapse (else the page jumps)
+      const top0 = row.btn.getBoundingClientRect().top;
+      set(row, open); // rows open independently: others stay as they are
       fit();
+      const t0 = performance.now();
+      const hold = () => {
+        const d = row.btn.getBoundingClientRect().top - top0;
+        if (Math.abs(d) >= 0.5) window.scrollBy({ top: d, behavior: 'instant' }); // instant: the page has smooth scrolling
+        if (performance.now() - t0 < 500) requestAnimationFrame(hold);
+      };
+      requestAnimationFrame(hold);
     });
   });
   // a link into a footer panel (e.g. the MinMax algebra tag) opens it
@@ -676,6 +724,21 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   if (window.ResizeObserver) new ResizeObserver(fit).observe(card);
   else addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+
+// RNC diagram: its footer row ("How to read the diagram") opens and closes like the recurrence card's rows.
+(function () {
+  const btn = document.querySelector('.rnc-diagram .recur-foot .compare-toggle');
+  const panel = btn && document.getElementById(btn.getAttribute('aria-controls'));
+  if (!panel) return;
+  const set = (open) => {
+    btn.setAttribute('aria-expanded', String(open));
+    panel.classList.toggle('open', open);
+    panel.toggleAttribute('inert', !open);
+  };
+  btn.hidden = false;
+  set(false);
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
 })();
 
 // Recurrence card switches: a white thumb that slides under the selected option.
@@ -792,7 +855,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   fromHash();
 })();
 
-// Card footers: one accordion per card (at most one row open). Without JS every part is shown.
+// Card footers: each row opens and closes on its own. Without JS every part is shown.
 (function () {
   document.querySelectorAll('.card-foots').forEach((group) => {
     const rows = Array.from(group.querySelectorAll('.card-foot-toggle')).map((btn) => ({ btn, panel: document.getElementById(btn.getAttribute('aria-controls')) })).filter((r) => r.panel);
@@ -806,8 +869,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
       set(row, false);
       row.btn.addEventListener('click', () => {
         const open = row.btn.getAttribute('aria-expanded') !== 'true';
-        if (open) rows.forEach((r) => { if (r !== row) set(r, false); });
-        set(row, open);
+        set(row, open); // rows open independently
       });
     });
   });
