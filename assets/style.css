@@ -1888,3 +1888,53 @@ html:not(.js) .rnc-diagram .dg-title .dg-cap-text > [data-cap="2"] { display: no
 .alg-toggle, .alg-toggle:focus-visible { border-radius: 0; } /* a straight underline (rounded corners bend a bottom border at its ends) */
 .lead.lead-big { font-size: 1.3rem; line-height: 1.5; } /* section 4: the one-line claim, a step up from the other leads */
 @media (max-width: 30rem) { .lead.lead-big .unit { display: inline; } } /* phones: one flowing sentence */
+/* "Arithmetic +,×  →  MinMax ⊕,⊗" (storyline and section 3 heading): each word and its operators in one chip,
+   dotted-underlined like a tag, operators included */
+.term[data-concept="arithmetic-ops"] { --term-c: var(--classic-op); }
+.op-phrase { padding: 0.04em 0.28em; border-radius: 0.3em; white-space: nowrap; text-decoration: none; border-bottom: 2px dotted var(--term-c); background: color-mix(in srgb, var(--ours-bar) 24%, transparent); }
+.op-phrase[data-concept="arithmetic-ops"] { background: color-mix(in srgb, var(--classic-op) 16%, transparent); }
+.op-phrase mpadded.op, .op-phrase mpadded.op.op-inline { padding-inline: 0; margin-inline: 0.12em 0; background: none; box-shadow: none; }
+.op-phrase { border-radius: 0.3em 0.3em 0 0; } /* square bottom: a straight dotted underline */
+/* Tags: a tinted chip in the concept's colour, in place of the dotted underline */
+.term { text-decoration: none; padding: 0 0.22em; border-radius: 0.3em; background: color-mix(in srgb, var(--term-c, var(--ours-mark)) 20%, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.term:hover, .term:focus-visible { background: color-mix(in srgb, var(--term-c, var(--ours-mark)) 34%, transparent); }
+.op-phrase { border-bottom: 0; border-radius: 0.3em; padding: 0.04em 0.28em; }
+.op-phrase[data-concept="minmax-algebra"] { background: color-mix(in srgb, var(--ours-bar) 24%, transparent); }
+.op-phrase[data-concept="arithmetic-ops"] { background: color-mix(in srgb, var(--classic-op) 16%, transparent); }
+.alg-toggle { border-bottom: 0; padding: 0 0.22em; border-radius: 0.3em; background: color-mix(in srgb, var(--ours-mark) 20%, transparent); }
+.alg-toggle:hover { background: color-mix(in srgb, var(--ours-mark) 34%, transparent); }
+h2:not(.sub-inline) .sec-t > .sec-sub { flex-basis: 100%; } /* not fitting beside the title (with its separator): always on a line of its own */
+/* Tags as a marker stripe: the tint starts a little below the top of the letters (like min / max in the card) */
+.term, .alg-toggle, .op-phrase { --hl: color-mix(in srgb, var(--term-c, var(--ours-mark)) 24%, transparent); background: linear-gradient(transparent 30%, var(--hl) 30%); border-radius: 0.15em; }
+.term:hover, .term:focus-visible, .alg-toggle:hover { --hl: color-mix(in srgb, var(--term-c, var(--ours-mark)) 40%, transparent); }
+.alg-toggle { --term-c: var(--ours-mark); }
+.op-phrase[data-concept="minmax-algebra"] { --hl: color-mix(in srgb, var(--ours-bar) 30%, transparent); background: linear-gradient(transparent 30%, var(--hl) 30%); }
+.op-phrase[data-concept="arithmetic-ops"] { --hl: color-mix(in srgb, var(--classic-op) 20%, transparent); background: linear-gradient(transparent 30%, var(--hl) 30%); }
+/* Tags: the stripe fits the word exactly: no side padding; from the top of the tallest letters (b, d, l,
+   capitals) to the bottom of the descenders (p, g, y), as measured for the system font's content box */
+.term, .alg-toggle, .op-phrase { padding-left: 0; padding-right: 0; padding-top: 0; padding-bottom: 0; border-radius: 0.08em; background: linear-gradient(transparent 21%, var(--hl) 21%, var(--hl) 98%, transparent 98%); }
+.op-phrase[data-concept="minmax-algebra"], .op-phrase[data-concept="arithmetic-ops"] { background: linear-gradient(transparent 21%, var(--hl) 21%, var(--hl) 98%, transparent 98%); }
+/* tags holding maths: the same fitted stripe (no dotted background, no extra bottom padding) */
+.term:has(math) { padding-bottom: 0; background: linear-gradient(transparent 21%, var(--hl) 21%, var(--hl) 98%, transparent 98%); }
+/* "Arithmetic +,×" and "MinMax ⊕,⊗": the operator pair underlined with a solid line in the phrase's colour */
+.op-phrase math { border-bottom: 2px solid var(--op-line); }
+.op-phrase[data-concept="arithmetic-ops"] { --op-line: var(--classic-op); }
+.op-phrase[data-concept="minmax-algebra"] { --op-line: var(--ours-bar); }
+/* the stripe's top follows the weight: bold letters (and the dot of i) rise higher */
+.term, .alg-toggle, .op-phrase, .term:has(math), .op-phrase[data-concept] { --hl-top: 21%; background: linear-gradient(transparent var(--hl-top), var(--hl) var(--hl-top), var(--hl) 98%, transparent 98%); }
+:is(h1, h2, h3, h4, b, strong, .step-t) :is(.term, .op-phrase) { --hl-top: 16.5%; }
+/* operator pair: a marker stroke hugging the symbols' bottom edge (in place of the line below) */
+.op-phrase math { border-bottom: 0; border-radius: 0.12em; background: linear-gradient(transparent 66%, color-mix(in srgb, var(--op-line) 55%, transparent) 66%, color-mix(in srgb, var(--op-line) 55%, transparent) 86%, transparent 86%); }
+.op-phrase[data-concept="minmax-algebra"] math { --op-line: color-mix(in srgb, var(--ours-bar) 85%, var(--ink)); } /* a touch deeper, to read on the amber stripe */
+.term, .op-phrase, .alg-toggle { color: inherit; } /* full-strength letters: the stripe carries the colour, not the text */
+.term, .op-phrase, .alg-toggle { color: inherit !important; } /* full-strength letters everywhere (beats the older tinted-text rules) */
+/* operator marker: just under the symbols, close but not touching them */
+.op-phrase math { background: linear-gradient(transparent 84%, color-mix(in srgb, var(--op-line) 55%, transparent) 84%, color-mix(in srgb, var(--op-line) 55%, transparent) 97%, transparent 97%); }
+.op-phrase math { background: linear-gradient(transparent 88%, color-mix(in srgb, var(--op-line) 55%, transparent) 88%); } /* a hair below the symbols */
+.prop-u { text-decoration: underline solid var(--prop-c); text-decoration-thickness: 2px; text-underline-offset: 0.2em; text-decoration-skip-ink: auto; } /* each of the four properties, underlined in the property colour */
+/* tags: crisp letters on a lighter stripe (a darker ink than the text around, so the tint never dulls them) */
+.term, .op-phrase, .alg-toggle { color: color-mix(in srgb, currentColor 40%, var(--ink)) !important; }
+.term, .alg-toggle { --hl: color-mix(in srgb, var(--term-c, var(--ours-mark)) 17%, transparent); }
+.term:hover, .term:focus-visible, .alg-toggle:hover { --hl: color-mix(in srgb, var(--term-c, var(--ours-mark)) 30%, transparent); }
+.op-phrase[data-concept="minmax-algebra"] { --hl: color-mix(in srgb, var(--ours-bar) 22%, transparent); }
+.op-phrase[data-concept="arithmetic-ops"] { --hl: color-mix(in srgb, var(--classic-op) 15%, transparent); }

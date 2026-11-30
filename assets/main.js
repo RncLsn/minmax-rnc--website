@@ -528,6 +528,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   // def: the definition shown in the bubble (optional); target: a page element to go to (optional).
   const CONCEPTS = {
     'four-properties': { def: 'Expressivity, efficiency, stability and long-range sensitivity' },
+    'arithmetic-ops': { def: 'The usual addition and multiplication of numbers, + and ×' },
     'linear-recurrence': { def: 'The update of Linear RNNs: the new state is a matrix times the old state, plus an input term' },
     'minmax-rncs': { def: 'MinMax Recurrent Neural Cascades: cascades of layers of MinMax recurrent neurons' },
     'feedforward-nets': { def: 'Neural networks such as MLPs', target: '#rnc-diagram', targetLabel: 'See the diagram' },
