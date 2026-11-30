@@ -1811,7 +1811,6 @@ html.js .rnc-diagram .dg-cap-lead, html.js .rnc-diagram .dg-cap-tail { text-alig
 .rnc-diagram .dg-foot { margin: 0.85rem -1.25rem 0; }
 @media (max-width: 30rem) { .rnc-diagram .dg-foot { margin-left: -0.8rem; margin-right: -0.8rem; } }
 .rnc-diagram .dg-foot .compare-toggle { border-radius: 0 0 11px 11px; }
-.rnc-diagram .dg-foot .compare-toggle:hover { background: color-mix(in srgb, var(--line) 35%, transparent); }
 .rnc-diagram .dg-foot .recur-collapse-inner.recur-text { font-size: 0.95rem; color: var(--muted); }
 .rnc-diagram .dg-foot .recur-collapse-inner.recur-text p { margin: 0.1rem 0 0; }
 .rnc-diagram .see-more-line { display: block; }
@@ -1851,8 +1850,38 @@ html:not(.js) .rnc-diagram .dg-title .dg-cap-text > [data-cap="2"] { display: no
 /* recurrence card footer rows: room between the open row and its content (zero while closed) */
 .recur-card .recur-foot .recur-collapse-inner { padding-top: 0; transition: padding 0.35s ease; }
 .recur-card .recur-foot .recur-collapse.open .recur-collapse-inner { padding-top: 0.5rem; }
-/* recurrence card footer rows: the same soft hover band as the diagram's footer row */
-.recur-card .recur-foot .compare-toggle:hover { background: color-mix(in srgb, var(--line) 35%, transparent); }
 .recur-card .recur-foot:last-child .compare-toggle[aria-expanded="false"] { border-radius: 0 0 10px 10px; }
 .recur-card .recur-foot:not(:last-child) .compare-toggle { border-radius: 0; }
 .recur-card, .rnc-diagram { overflow-anchor: none; } /* scroll is held by JS when footer rows switch */
+/* MinMax algebra: a technical box under the section 3 lead, opened by the lead's inline "See more" */
+.tech-algebra.more-body { margin: 0.4rem 0 1.6rem; padding: 0.8rem 1.1rem 0.9rem; border-left: 3px solid var(--ours-mark); }
+.tech-algebra .technical-label { margin-bottom: 0.5rem; }
+.tech-algebra p { margin: 0 0 0.8rem; }
+.tech-algebra #algebra-more > p:last-child { margin-bottom: 0.1rem; }
+/* "MinMax algebra" in the section 3 lead: the words open the box (dotted like a tag, with a chevron) */
+.alg-toggle { display: inline; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-decoration-color: var(--ours-mark); text-decoration-thickness: 2px; text-underline-offset: 0.22em; white-space: nowrap; }
+.alg-toggle:hover { text-decoration-style: solid; }
+.alg-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+.alg-toggle .chev { width: 0.75em; height: 0.75em; margin-left: 0.2em; vertical-align: 0.02em; transition: transform 0.2s ease; }
+.alg-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .alg-toggle .chev { transition: none; } }
+.tech-algebra .alg-less-line { display: flex; justify-content: flex-end; margin: 0.4rem 0 0; }
+.alg-less { display: inline-flex; align-items: center; gap: 0.3em; padding: 0.1rem 0; border: 0; background: none; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--link-accent); cursor: pointer; }
+.alg-less[hidden] { display: none; }
+.alg-less:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.alg-less:focus-visible { outline: 2px solid var(--link-accent); outline-offset: 2px; border-radius: 4px; }
+.alg-less .chev { width: 0.8em; height: 0.8em; }
+/* the dotted underline runs under the chevron too (a border, since text decoration skips the icon) */
+.alg-toggle { text-decoration: none; border-bottom: 2px dotted var(--ours-mark); line-height: 1.15; }
+.alg-toggle:hover { text-decoration: none; border-bottom-style: solid; }
+.recur-foot .act { font-style: italic; font-weight: 700; margin-right: 0.05em; } /* the action verb of a footer row: Compare, Run */
+.recur-foot .act { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+/* recurrence card: the switches' strip is tinted, up to the card's top edge */
+.recur-card > .recur-controls { margin-top: -0.9rem; padding-top: 0.9rem; border-radius: 9px 9px 0 0; background: color-mix(in srgb, var(--ours-mark) 10%, var(--card)); }
+@media (max-width: 44rem) { .recur-card > .recur-controls { margin-top: -0.8rem; padding-top: 0.8rem; } }
+.recur-card > .recur-controls { background: color-mix(in srgb, var(--ours-mark) 22%, var(--page)); } /* a shade darker than the page */
+.recur-card > .recur-controls .tabs { background: color-mix(in srgb, var(--ink) 11%, color-mix(in srgb, var(--ours-mark) 22%, var(--page))); } /* tracks a shade darker than the strip */
+.recur-card > .recur-controls { --strip: color-mix(in srgb, var(--ours-mark) 13%, var(--page)); background: var(--strip); }
+.recur-card > .recur-controls .tabs { background: color-mix(in srgb, var(--ink) 9%, var(--strip)); }
+.rw-hint { color: color-mix(in srgb, var(--muted) 70%, var(--card)); } /* a quiet hint under the buttons */
+.rw-hint .rw-totable { color: inherit; }

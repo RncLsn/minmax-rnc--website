@@ -1,4 +1,4 @@
-// minmaxrnc.org: "Try MinMax recurrence". Edit x0 and the per-step values R_t, s_t, then run the
+// minmaxrnc.org: "Run MinMax recurrence step by step". Edit x0 and the per-step values R_t, s_t, then run the
 // recurrence x_t = (R_t ⊗ x_{t-1}) ⊕ s_t one step at a time. Each step is animated in phases:
 // the numbers enter the explicit formula, every min picks its smaller argument, the max picks the
 // largest, and the result drops into the state row. Scalar state (d = 1) or a two-entry state (d = 2),
@@ -27,6 +27,7 @@
     ] },
   };
   let d = 1;
+  const RN = () => (d === 1 ? 'r' : 'R'); // the reset value: r for a scalar state, the matrix R for a vector state
   let notation = 'algebra'; // 'algebra': (R ⊗ x) ⊕ s;  'minmax': max(min(R, x), s)
   let data = clone(DEFAULTS[1]);
   let t = 0;          // states x_0 .. x_t are known
@@ -91,12 +92,13 @@
   const chartHead = el('div', 'rw-fig-head');
   figChart.append(chartHead, chart);
   const figTable = el('div', 'rw-fig');
-  const tableHead = el('div', 'rw-fig-head', '<h4>Choose your own values</h4><p>Set <span class="rw-key rw-key-r">R<sub>t</sub></span>, <span class="rw-key rw-key-s">s<sub>t</sub></span> and the initial state <span class="rw-key rw-key-x">x<sub>0</sub></span>: tap a value and scroll. The states <span class="rw-key rw-key-x">x<sub>t</sub></span> are computed step by step; any change restarts the run.</p>');
+  const tableHead = el('div', 'rw-fig-head', '<h4>Choose your own values</h4><p>Set <span class="rw-key rw-key-r"><span class="rw-rname">R</span><sub>t</sub></span>, <span class="rw-key rw-key-s">s<sub>t</sub></span> and the initial state <span class="rw-key rw-key-x">x<sub>0</sub></span>: tap a value and scroll. The states <span class="rw-key rw-key-x">x<sub>t</sub></span> are computed step by step; any change restarts the run.</p>');
   figTable.append(tableHead, tableWrap);
   root.append(ctrl, stage, figChart, figTable);
   function setChartHead() {
+    tableHead.querySelectorAll('.rw-rname').forEach((e) => { e.textContent = RN(); });
     chartHead.innerHTML = d === 1
-      ? '<h4>How states evolve</h4><p>At each step the state <span class="rw-key rw-key-x">x<sub>t</sub></span> moves right, is reset down to <span class="rw-key rw-key-r">R<sub>t</sub></span> if above it, and set up to <span class="rw-key rw-key-s">s<sub>t</sub></span> if below it.</p>'
+      ? '<h4>How states evolve</h4><p>At each step the state <span class="rw-key rw-key-x">x<sub>t</sub></span> moves right, is reset down to <span class="rw-key rw-key-r">r<sub>t</sub></span> if above it, and set up to <span class="rw-key rw-key-s">s<sub>t</sub></span> if below it.</p>'
       : '<h4>How states evolve</h4><p>The two entries of the state <span class="rw-key rw-key-x">x<sub>t</sub></span> (the dots <span class="rw-key rw-key-x">x<sub>t</sub><span class="rw-idx">[1]</span></span> and <span class="rw-key rw-key-x">x<sub>t</sub><span class="rw-idx">[2]</span></span>): at each step, each entry takes the largest of the old entries, each reset down by its row of <span class="rw-key rw-key-r">R<sub>t</sub></span>, then is set up to its entry of <span class="rw-key rw-key-s">s<sub>t</sub></span> if below it.</p>';
   }
 
@@ -111,10 +113,10 @@
     for (let k = 0; k <= T; k++) h += `<th scope="col" data-col="${k}">${k}</th>`;
     h += '</tr></thead><tbody>';
     // R row
-    h += `<tr class="rw-in"><th scope="row"><span class="rw-fn">R</span><sub>t</sub></th><td></td>`;
+    h += `<tr class="rw-in"><th scope="row"><span class="rw-fn">${RN()}</span><sub>t</sub></th><td></td>`;
     data.steps.forEach((st, k) => {
       h += `<td data-col="${k + 1}"><div class="rw-mat d${d}">` + st.R.map((row, i) => row.map((v, j) =>
-        `<button type="button" class="rw-val" data-k="${k}" data-r="${i}" data-c="${j}" aria-haspopup="true" aria-label="R at step ${k + 1}${d === 2 ? `, entry ${i + 1},${j + 1}` : ''}: ${fmt(v)}">${fmt(v)}</button>`).join('')).join('') + '</div></td>';
+        `<button type="button" class="rw-val" data-k="${k}" data-r="${i}" data-c="${j}" aria-haspopup="true" aria-label="${RN()} at step ${k + 1}${d === 2 ? `, entry ${i + 1},${j + 1}` : ''}: ${fmt(v)}">${fmt(v)}</button>`).join('')).join('') + '</div></td>';
     });
     h += '</tr>';
     // s row
@@ -241,7 +243,7 @@
   // entry i: x_{t,i} = max( min(R_i1, x_1), ..., min(R_id, x_d), s_i )   (d = 1: max(min(R, x), s))
   const eqRes = (k) => { const v = states()[k]; return `<span class="rw-key rw-key-x rw-eqres">x<sub>${k}</sub> = ${d === 1 ? fmt(v[0]) : '(' + v.map(fmt).join(', ') + ')'}</span>`; };
   const keyX = (n) => `<span class="rw-key rw-key-x">x<sub>${n}</sub></span>`;
-  const keyR = (n) => `<span class="rw-key rw-key-r">R<sub>${n}</sub></span>`;
+  const keyR = (n) => `<span class="rw-key rw-key-r">${RN()}<sub>${n}</sub></span>`;
   const keyS = (n) => `<span class="rw-key rw-key-s">s<sub>${n}</sub></span>`;
   function stageIdle() { // the equation of the next step is always shown, with the values filled in
     const T = data.steps.length;
@@ -335,7 +337,7 @@
         const R = st.R[0][0];
         if (R < VMAX) svgEl('rect', { x: x0, y: cy(VMAX) - 4, width: w, height: cy(R) - cy(VMAX) + 4, class: 'rw-cap' }, g);
         svgEl('line', { x1: x0, x2: x0 + w, y1: cy(R), y2: cy(R), class: 'rw-capline' }, g);
-        const tR = svgEl('text', { x: x0 + w + 3, y: cy(R) + 4, class: 'rw-lab rw-lab-cap' }, g); tR.textContent = 'R';
+        const tR = svgEl('text', { x: x0 + w + 3, y: cy(R) + 4, class: 'rw-lab rw-lab-cap' }, g); tR.textContent = RN();
       }
       if (d === 2) {
         // R_t as a small 2x2 matrix above the column (row i, column j)
@@ -380,7 +382,7 @@
     // two legends: one for the equation (its coloured value blocks), one for the chart (its marks)
     const X = (sub, e) => `<span class="rw-key rw-key-x">x<sub>${sub}</sub>${e ? `<span class="rw-idx">[${e}]</span>` : ''}</span>`;
     const S = (e) => `<span class="rw-key rw-key-s">s<sub>t</sub>${e ? `<span class="rw-idx">[${e}]</span>` : ''}</span>`;
-    const R = (e) => `<span class="rw-key rw-key-r">R<sub>t</sub>${e ? `<span class="rw-idx">[${e}]</span>` : ''}</span>`;
+    const R = (e) => `<span class="rw-key rw-key-r">${RN()}<sub>t</sub>${e ? `<span class="rw-idx">[${e}]</span>` : ''}</span>`;
     const item = (mark, text) => `<span class="rw-legend-item">${mark}${text}</span>`;
     const blk = (role) => `<span class="rw-legend-blk ${role}"></span>`;
     const eq = el('div', 'rw-legend');

@@ -644,6 +644,37 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   addEventListener('resize', () => { if (current) place(); });
 })();
 
+// Section 3 lead: "MinMax algebra" opens and closes the MinMax algebra box below it; "See less" at the
+// bottom of the box closes it too. Both drive the box's hidden "See more" toggle (animation, links).
+// Without JS the words stay plain text and the box stays open.
+(function () {
+  const driver = document.querySelector('.see-more-driver[aria-controls="recur-algebra"]');
+  const term = document.querySelector('.alg-term');
+  const panel = document.getElementById('recur-algebra');
+  if (!driver || !term || !panel) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'alg-toggle';
+  btn.setAttribute('aria-controls', 'recur-algebra');
+  btn.innerHTML = term.innerHTML + '<svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  term.replaceWith(btn);
+  const sync = () => btn.setAttribute('aria-expanded', driver.getAttribute('aria-expanded') || 'false');
+  new MutationObserver(sync).observe(driver, { attributes: true, attributeFilter: ['aria-expanded'] });
+  sync();
+  btn.addEventListener('click', () => driver.click());
+  const less = panel.querySelector('.alg-less');
+  if (less) {
+    less.hidden = false;
+    less.addEventListener('click', () => {
+      // bring the paragraph back into view first, then fold the box under it
+      const top = btn.getBoundingClientRect().top;
+      if (top < 80) window.scrollBy({ top: top - 120, behavior: 'instant' });
+      driver.click();
+      btn.focus({ preventScroll: true });
+    });
+  }
+})();
+
 // Technical boxes: a Short / Full switch in the header, driving the box's (hidden) "See more" toggle,
 // so the animation and link handling stay in one place.
 (function () {
@@ -701,7 +732,8 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
       const open = row.btn.getAttribute('aria-expanded') !== 'true';
       // keep the clicked row where it is on screen while panels above it collapse (else the page jumps)
       const top0 = row.btn.getBoundingClientRect().top;
-      set(row, open); // rows open independently: others stay as they are
+      rows.forEach((r) => { if (r !== row) set(r, false); }); // at most one row open at a time
+      set(row, open);
       fit();
       const t0 = performance.now();
       const hold = () => {
@@ -869,7 +901,8 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
       set(row, false);
       row.btn.addEventListener('click', () => {
         const open = row.btn.getAttribute('aria-expanded') !== 'true';
-        set(row, open); // rows open independently
+        rows.forEach((r) => { if (r !== row) set(r, false); }); // at most one row open at a time
+        set(row, open);
       });
     });
   });
