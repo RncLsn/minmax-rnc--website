@@ -226,16 +226,19 @@ function stepperState() {
   // clean timings, n_h 3 vs 2 divided out), MinMax S₄ eval time estimated from S₃. DeltaNet throughput on S₃/S₄:
   // its mean over the other tasks. (A task's optional `est` list marks bars as estimates with stripes and *.)
   const TASKS = [
-    { name: 'Long-term memory', paper: 'Latching', acc: { 'MinMax': 100, 'Mamba': 54, 'xLSTM-L': 8, 'mLSTM': 7, 'sLSTM': 28, 'DeltaNet': 8 },
+    { name: 'Long-term memory', paper: 'Latching', desc: 'Store and keep a value.', acc: { 'MinMax': 100, 'Mamba': 54, 'xLSTM-L': 8, 'mLSTM': 7, 'sLSTM': 28, 'DeltaNet': 8 },
       thr: { 'MinMax': 1, 'Mamba': 0.297, 'xLSTM-L': 1.090, 'mLSTM': 0.103, 'sLSTM': 0, 'DeltaNet': 0.615 } },
-    { name: 'Ordered patterns', paper: 'Sequences', acc: { 'MinMax': 100, 'Mamba': 47, 'xLSTM-L': 47, 'mLSTM': 45, 'sLSTM': 47, 'DeltaNet': 17 },
+    { name: 'Ordered patterns', paper: 'Sequences', desc: 'Detect events that occur in a given order.', acc: { 'MinMax': 100, 'Mamba': 47, 'xLSTM-L': 47, 'mLSTM': 45, 'sLSTM': 47, 'DeltaNet': 17 },
       thr: { 'MinMax': 1, 'Mamba': 0.908, 'xLSTM-L': 1.881, 'mLSTM': 0.186, 'sLSTM': 0, 'DeltaNet': 1.190 } },
-    { name: 'Recall', paper: 'Induction heads', acc: { 'MinMax': 100, 'Mamba': 52, 'xLSTM-L': 5, 'mLSTM': 5, 'sLSTM': 4.5, 'DeltaNet': 4.5 },
+    { name: 'Recall', paper: 'Induction heads', desc: 'Retrieve what followed an earlier cue.', acc: { 'MinMax': 100, 'Mamba': 52, 'xLSTM-L': 5, 'mLSTM': 5, 'sLSTM': 4.5, 'DeltaNet': 4.5 },
       thr: { 'MinMax': 1, 'Mamba': 0.279, 'xLSTM-L': 1.210, 'mLSTM': 0.084, 'sLSTM': 0, 'DeltaNet': 1.157 } },
-    // S₃ and S₄ in one panel: two bars per model, one per group
-    { name: 'State tracking', paper: 'S₃ and S₄', parts: ['S₃', 'S₄'],
-      acc: { 'MinMax': [100, 100], 'DeltaProduct': [17.16, 4.33], 'DeltaNet': [0, 0] },
-      thr: { 'MinMax': [1, 1], 'DeltaProduct': [1.32, 1.21], 'DeltaNet': [0.987, 0.987] } },
+    // S₃ and S₄: two half-height cards, stacked in one grid cell
+    { name: 'State tracking', paper: 'S₃', group: true, inlineDesc: 'Shuffles of 3 items.', half: true,
+      acc: { 'MinMax': 100, 'DeltaProduct': 17.16, 'DeltaNet': 0 },
+      thr: { 'MinMax': 1, 'DeltaProduct': 1.32, 'DeltaNet': 0.987 } },
+    { name: 'State tracking', paper: 'S₄', group: true, inlineDesc: 'Shuffles of 4 items.', half: true,
+      acc: { 'MinMax': 100, 'DeltaProduct': 4.33, 'DeltaNet': 0 },
+      thr: { 'MinMax': 1, 'DeltaProduct': 1.21, 'DeltaNet': 0.987 } },
   ];
   const METRICS = {
     acc: { max: 100, fmt: (v) => `${+v.toFixed(1)}%` },
@@ -251,11 +254,13 @@ function stepperState() {
     panels.innerHTML = '';
     TASKS.forEach((task) => {
       const panel = document.createElement('div');
-      panel.className = 'panel';
+      panel.className = 'panel' + (task.half ? ' half' : '');
       const h = document.createElement('h3');
-      h.textContent = task.name;
-      if (task.paper) { const p = document.createElement('span'); p.className = 'paper'; p.textContent = task.paper; h.append(' ', p); } // the benchmark's name in the paper
+      h.textContent = task.paper || task.name; // the benchmark's name in the paper
+      if (task.paper) { const p = document.createElement('span'); p.className = 'paper' + (task.group ? ' group' : ''); p.textContent = task.name; p.title = task.group ? 'A group-based task' : 'A group-free task'; h.append(' ', p); } // the ability it tests; group-based tasks (S₃, S₄) in their own colour
+      if (task.inlineDesc) { const d = document.createElement('span'); d.className = 'task-desc-inline'; d.textContent = task.inlineDesc; h.append(' ', d); } // half cards: the description on the title line
       panel.appendChild(h);
+      if (task.desc) { const d = document.createElement('p'); d.className = 'task-desc'; d.textContent = task.desc; panel.appendChild(d); } // what the task asks
       const bar = (model, v, est) =>
         `<span class="track" aria-hidden="true"><span class="fill${est ? ' est' : ''}" style="width:${Math.min(v / m.max, 1) * 100}%;background-color:${MODELS[model]}"></span>` +
         (m.ref ? `<span class="refline" style="left:${(m.ref / m.max) * 100}%"></span>` : '') + '</span>';
@@ -271,7 +276,11 @@ function stepperState() {
         }
         panel.appendChild(row);
       });
-      panels.appendChild(panel);
+      if (task.half) { // half-height cards share one grid cell, one above the other
+        let stack = panels.lastElementChild;
+        if (!stack || !stack.classList.contains('panel-stack') || stack.children.length >= 2) { stack = document.createElement('div'); stack.className = 'panel-stack'; panels.appendChild(stack); }
+        stack.appendChild(panel);
+      } else panels.appendChild(panel);
     });
     tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.metric === metric)));
     notes.forEach((n) => { n.hidden = n.dataset.metricNote !== metric; });
@@ -529,6 +538,8 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   const CONCEPTS = {
     'four-properties': { def: 'Expressivity, efficiency, stability and long-range sensitivity' },
     'arithmetic-ops': { def: 'The usual addition and multiplication of numbers, + and ×' },
+    'openwebtext': { def: 'An open collection of web text, recreating the data GPT-2 was trained on; a standard benchmark for language modelling' },
+    'gpt2': { def: 'A Transformer language model by OpenAI (2019); its 124M-parameter version is a standard baseline' },
     'linear-recurrence': { def: 'The update of Linear RNNs: the new state is a matrix times the old state, plus an input term' },
     'minmax-rncs': { def: 'MinMax Recurrent Neural Cascades: cascades of layers of MinMax recurrent neurons' },
     'feedforward-nets': { def: 'Neural networks such as MLPs', target: '#rnc-diagram', targetLabel: 'See the diagram' },
