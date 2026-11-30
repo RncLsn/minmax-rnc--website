@@ -1359,3 +1359,372 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 #properties .card .card-head { padding-right: 2.2rem; } /* titles never run under the check */
 /* phones, stuck bar: no checks (the bar must stay one row) */
 @media (max-width: 40rem) { #properties .prop-nav.stuck a.dl-item::after { display: none; } }
+
+/* ---------- "Try MinMax recurrence" widget (assets/recur-widget.js) ---------- */
+.recur-widget { padding-top: 0.2rem; }
+.rw-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.8rem; }
+.rw-btn { padding: 0.3rem 0.95rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--ink); cursor: pointer; }
+.rw-btn:hover { border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); }
+.rw-btn.rw-primary { background: var(--ours-mark); border-color: var(--ours-mark); color: #1a1609; }
+.rw-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rw-status { font-size: 0.85rem; color: var(--muted); }
+.rw-v, .rw-fn, .rw-num, .rw-stage, .rw-table th { font-family: "STIX Two Math", "STIX Two Text", "Cambria Math", serif; }
+.rw-v { font-style: italic; }
+.rw-fn { font-style: normal; }
+/* stage */
+.rw-stage { min-height: 3.4rem; display: flex; flex-direction: column; justify-content: center; gap: 0.35rem; padding: 0.7rem 0.9rem; margin-bottom: 0.9rem; border-radius: 8px; background: color-mix(in srgb, var(--ours-mark) 10%, var(--card)); font-size: 1.15rem; text-align: center; overflow-x: auto; }
+.rw-msg { font-family: inherit; font-size: 0.95rem; color: var(--muted); }
+.rw-row { display: flex; justify-content: center; align-items: baseline; gap: 0.35em; white-space: nowrap; opacity: 0; transform: translateY(4px); transition: opacity 0.35s ease, transform 0.35s ease; }
+.rw-stage.p1 .rw-row { opacity: 1; transform: none; }
+.rw-op { font-style: normal; }
+.rw-arg { display: inline-block; padding: 0 0.12em; border-radius: 0.15em; transition: opacity 0.35s ease, background-color 0.35s ease, color 0.35s ease, transform 0.35s ease; }
+.rw-stage.p2 .rw-min .rw-arg.win { background: color-mix(in srgb, var(--ours-bar) 45%, transparent); }
+.rw-stage.p2 .rw-min:not(.collapsed) .rw-arg:not(.win) { opacity: 0.3; }
+.rw-min.collapsed .rw-picked { background: color-mix(in srgb, var(--ours-bar) 30%, transparent); animation: rw-pop 0.35s ease; }
+.rw-stage.p3 .rw-maxwin { background: color-mix(in srgb, var(--ours-bar) 60%, transparent); font-weight: 700; }
+.rw-stage.p3 .rw-loser { opacity: 0.3; background: none; }
+.rw-result { opacity: 0; transform: translateX(-6px); transition: opacity 0.35s ease, transform 0.35s ease; display: inline-flex; gap: 0.35em; }
+.rw-stage.p4 .rw-result { opacity: 1; transform: none; }
+.rw-result .rw-num { font-weight: 700; color: var(--ink); padding: 0 0.15em; border-radius: 0.15em; background: color-mix(in srgb, var(--ours-mark) 35%, transparent); }
+@keyframes rw-pop { from { transform: scale(0.7); opacity: 0.3; } to { transform: none; opacity: 1; } }
+/* table */
+.rw-table-wrap { overflow-x: auto; }
+.rw-table { border-collapse: collapse; margin: 0 auto; font-size: 0.95rem; }
+.rw-table th, .rw-table td { padding: 0.3rem 0.35rem; text-align: center; }
+.rw-table thead th { font-size: 0.8rem; font-weight: 600; color: var(--muted); font-family: inherit; }
+.rw-table tbody th { font-weight: 400; padding-right: 0.6rem; }
+.rw-table td { border-left: 1px solid var(--line); transition: background-color 0.3s ease; }
+.rw-table td.rw-current { background: color-mix(in srgb, var(--ours-mark) 14%, transparent); }
+.rw-table tr.rw-x td { border-top: 1px solid var(--line); }
+.rw-table input { width: 2.1em; padding: 0.15rem 0; border: 1px solid var(--line); border-radius: 5px; background: var(--card); font: inherit; font-family: "STIX Two Math", "STIX Two Text", serif; text-align: center; color: var(--ink); -moz-appearance: textfield; }
+.rw-table input::-webkit-outer-spin-button, .rw-table input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.rw-mat { display: inline-grid; gap: 2px; }
+.rw-mat.d1 { grid-template-columns: auto; }
+.rw-mat.d2 { grid-template-columns: auto auto; }
+.rw-vec { display: inline-flex; flex-direction: column; gap: 2px; align-items: center; }
+.rw-state .rw-num { display: inline-block; min-width: 1.6em; opacity: 0; transform: translateY(-10px); transition: opacity 0.35s ease, transform 0.35s ease; font-weight: 700; }
+.rw-state.shown .rw-num { opacity: 1; transform: none; }
+.rw-note { margin: 0.6rem 0 0 !important; font-size: 0.82rem; color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .rw-row, .rw-arg, .rw-result, .rw-state .rw-num, .rw-table td { transition: none; } .rw-min.collapsed .rw-picked { animation: none; } }
+.rw-sym { font-family: "STIX Two Math", "Cambria Math", serif; padding: 0 0.05em; }
+/* widget chart */
+.rw-chart { margin: 0 0 0.6rem; overflow-x: auto; }
+.rw-svg { display: block; width: 100%; max-width: 30rem; min-width: 18rem; height: auto; margin: 0 auto; overflow: visible; }
+.rw-grid { stroke: var(--line); stroke-width: 1; }
+.rw-axis { font-size: 10px; fill: var(--muted); font-family: inherit; }
+.rw-col { opacity: 0.35; transition: opacity 0.3s ease; }
+.rw-col.current, .rw-col.done { opacity: 1; }
+.rw-cap { fill: color-mix(in srgb, var(--classic-op) 16%, transparent); }
+.rw-capline { stroke: var(--classic-op); stroke-width: 2; }
+.rw-floor { fill: color-mix(in srgb, var(--ours-mark) 22%, transparent); }
+.rw-floorline { stroke: color-mix(in srgb, var(--ours-bar) 85%, var(--ink)); stroke-width: 2; }
+.rw-floor.e1 { fill: color-mix(in srgb, var(--prop-c) 18%, transparent); }
+.rw-floorline.e1 { stroke: var(--prop-c); }
+.rw-lab { font-size: 10px; font-family: "STIX Two Math", serif; fill: var(--muted); }
+.rw-trail { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; opacity: 0.55; }
+.rw-trail.e1 { stroke: var(--prop-t); }
+.rw-pt { fill: var(--ink); opacity: 0.6; }
+.rw-pt.e1 { fill: var(--prop-t); }
+.rw-dot { transition: transform 0.42s cubic-bezier(0.3, 0, 0.2, 1); }
+.rw-dot circle { fill: var(--ours-mark); stroke: var(--ink); stroke-width: 1.5; }
+.rw-dot.e1 circle { fill: color-mix(in srgb, var(--prop-c) 45%, var(--card)); stroke: var(--prop-t); }
+.rw-dot text { font-size: 9px; font-weight: 700; fill: var(--ink); font-family: inherit; }
+@media (prefers-reduced-motion: reduce) { .rw-dot, .rw-col { transition: none; } }
+/* widget values: tappable buttons (no number spinners), a clean focus ring, and a 0–9 picker */
+.recur-widget { position: relative; }
+.rw-val { min-width: 2.1em; min-height: 2em; padding: 0.1rem 0.3rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); font: inherit; font-family: "STIX Two Math", "STIX Two Text", serif; font-size: 1rem; color: var(--ink); cursor: pointer; }
+.rw-val:hover { border-color: color-mix(in srgb, var(--ours-bar) 70%, var(--line)); background: color-mix(in srgb, var(--ours-mark) 10%, var(--card)); }
+.rw-val:focus { outline: none; }
+.rw-val:focus-visible, .rw-val[aria-expanded="true"] { position: relative; z-index: 1; border-color: var(--ours-bar); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ours-mark) 55%, transparent); }
+.rw-mat, .rw-vec { gap: 4px; }
+.rw-pad { position: absolute; z-index: 20; width: 4.4rem; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.35); overflow: hidden; }
+.rw-pad[hidden] { display: none; }
+.rw-pad::before { content: ""; position: absolute; left: 4px; right: 4px; top: calc(50% - 17px); height: 34px; border-radius: 8px; background: color-mix(in srgb, var(--ours-mark) 30%, transparent); pointer-events: none; } /* the selection band */
+.rw-pad::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--card), transparent 35%, transparent 65%, var(--card)); } /* rows fade out above and below */
+.rw-wheel { position: relative; height: 170px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: none; }
+.rw-wheel::-webkit-scrollbar { display: none; }
+.rw-wheel-pad { height: 68px; }
+.rw-wheel-item { height: 34px; display: grid; place-items: center; scroll-snap-align: center; font-family: "STIX Two Math", "STIX Two Text", serif; font-size: 1.1rem; color: var(--muted); cursor: pointer; user-select: none; }
+.rw-wheel-item.on { color: var(--ink); font-weight: 700; }
+.rw-pad:focus-within { box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.35), 0 0 0 2px color-mix(in srgb, var(--ours-mark) 55%, transparent); }
+@media (pointer: coarse) { .rw-val { min-width: 2.5em; min-height: 2.4em; } }
+/* widget: colour-coded parts — R (cap) red, s (floor) yellow, x (state) blue — in the table and the chart */
+.recur-widget { --rw-r: #d9534f; --rw-s: #e0a800; --rw-x: #3a7bd5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .recur-widget { --rw-r: #f07a76; --rw-s: #f5c542; --rw-x: #7aa7ee; } }
+.rw-table { border-collapse: separate; border-spacing: 0 6px; }
+.rw-table td { border-left: 0; }
+.rw-table tr.rw-x td { border-top: 0; }
+.rw-table tbody tr > * { background: var(--rw-bg); }
+.rw-table tbody tr > :first-child { border-radius: 8px 0 0 8px; }
+.rw-table tbody tr > :last-child { border-radius: 0 8px 8px 0; }
+.rw-table tbody tr:nth-child(1) { --rw-bg: color-mix(in srgb, var(--rw-r) 11%, var(--card)); }
+.rw-table tbody tr:nth-child(2) { --rw-bg: color-mix(in srgb, var(--rw-s) 16%, var(--card)); }
+.rw-table tbody tr.rw-x { --rw-bg: color-mix(in srgb, var(--rw-x) 11%, var(--card)); }
+.rw-table tbody th { font-weight: 600; }
+.rw-table tbody tr:nth-child(1) th { color: color-mix(in srgb, var(--rw-r) 70%, var(--ink)); }
+.rw-table tbody tr:nth-child(2) th { color: color-mix(in srgb, var(--rw-s) 55%, var(--ink)); }
+.rw-table tbody tr.rw-x th { color: color-mix(in srgb, var(--rw-x) 70%, var(--ink)); }
+/* the step being computed: a darker band across all three rows */
+.rw-table td.rw-current { background: color-mix(in srgb, var(--ink) 7%, var(--rw-bg)); }
+.rw-table thead th.rw-current { color: var(--ink); }
+.rw-val { border-color: color-mix(in srgb, var(--ink) 14%, transparent); }
+/* chart in the same colours */
+.rw-cap { fill: color-mix(in srgb, var(--rw-r) 14%, transparent); }
+.rw-capline { stroke: var(--rw-r); }
+.rw-lab-cap { fill: var(--rw-r); }
+.rw-floor, .rw-floor.e1 { fill: color-mix(in srgb, var(--rw-s) 22%, transparent); }
+.rw-floorline, .rw-floorline.e1 { stroke: var(--rw-s); }
+.rw-floorline.e1 { stroke-dasharray: 3 2; }
+.rw-lab-floor { fill: color-mix(in srgb, var(--rw-s) 70%, var(--ink)); }
+.rw-trail { stroke: var(--rw-x); opacity: 0.8; }
+.rw-pt { fill: var(--rw-x); opacity: 0.85; }
+.rw-dot circle { fill: color-mix(in srgb, var(--rw-x) 30%, var(--card)); stroke: var(--rw-x); }
+.rw-trail.e1 { stroke: color-mix(in srgb, var(--rw-x) 60%, var(--ink)); stroke-dasharray: 4 3; }
+.rw-pt.e1 { fill: color-mix(in srgb, var(--rw-x) 60%, var(--ink)); }
+.rw-dot.e1 circle { fill: var(--card); stroke: color-mix(in srgb, var(--rw-x) 60%, var(--ink)); }
+/* the step being computed: a clearly visible column */
+.rw-table td.rw-current { background: color-mix(in srgb, var(--ink) 15%, var(--rw-bg)); box-shadow: inset 2px 0 0 color-mix(in srgb, var(--ink) 35%, transparent), inset -2px 0 0 color-mix(in srgb, var(--ink) 35%, transparent); }
+.rw-table thead th.rw-current { color: #1a1609; }
+.rw-table thead th.rw-current::before { content: ""; }
+.rw-table thead th[data-col] { position: relative; }
+.rw-table thead th.rw-current { background: var(--ours-mark); border-radius: 999px; }
+/* current step: one band down the whole column (replaces the pill and the darker cells) */
+.rw-table-wrap { position: relative; }
+.rw-table td.rw-current { background: var(--rw-bg); box-shadow: none; }
+.rw-table thead th.rw-current { background: none; border-radius: 0; color: var(--ink); }
+.rw-steplabel { font-family: inherit !important; font-style: normal; text-align: right; padding-right: 0.6rem !important; }
+.rw-band { position: absolute; z-index: 2; pointer-events: none; border-radius: 10px; border: 2px solid var(--ours-mark); background: color-mix(in srgb, var(--ours-mark) 14%, transparent); transition: left 0.35s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.25s ease; }
+.rw-band.off { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .rw-band { transition: none; } }
+/* chart: named axes, and framed as its own figure, apart from the table */
+.rw-axis-title { font-size: 11px; font-weight: 600; fill: var(--muted); font-family: inherit; }
+.rw-chart { margin: 0 0 1.1rem; padding: 0.6rem 0.4rem 0.2rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.rw-table-wrap { padding-top: 0.2rem; }
+/* widget figures: each in its own panel with a header saying what it shows */
+.rw-chart { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.rw-fig { margin: 0 0 1rem; padding: 0.75rem 0.9rem 0.6rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.rw-fig-head { margin-bottom: 0.5rem; }
+.rw-fig-head h4 { margin: 0 0 0.15rem; font-size: 0.92rem; font-weight: 700; color: var(--ink); }
+.rw-fig-head p { margin: 0 !important; font-size: 0.85rem; line-height: 1.45; color: var(--muted); }
+.rw-key { font-family: "STIX Two Math", "STIX Two Text", serif; padding: 0 0.15em; border-radius: 0.2em; color: var(--ink); }
+.rw-key sub { font-size: 0.75em; }
+.rw-key-r { background: color-mix(in srgb, var(--rw-r) 18%, transparent); }
+.rw-key-s { background: color-mix(in srgb, var(--rw-s) 26%, transparent); }
+.rw-key-x { background: color-mix(in srgb, var(--rw-x) 18%, transparent); font-style: italic; }
+.rw-axisline { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1.3; }
+.rw-arrowhead { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
+/* chart axes: fine lines, open arrow tips, tick marks; light dashed grid */
+.rw-axisline { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1; shape-rendering: crispEdges; }
+.rw-arrowhead { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.rw-tick { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1; shape-rendering: crispEdges; }
+.rw-grid { stroke: color-mix(in srgb, var(--line) 80%, transparent); stroke-dasharray: 2 4; }
+.rw-axis { font-size: 9.5px; fill: color-mix(in srgb, var(--ink) 55%, transparent); font-variant-numeric: tabular-nums; }
+.rw-axis-title { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; fill: color-mix(in srgb, var(--ink) 55%, transparent); }
+.rw-axisline, .rw-tick { shape-rendering: auto; stroke-linecap: butt; } /* the line ends exactly at the arrow's point */
+.rw-dot text.rw-dot-x { font-family: "STIX Two Math", "STIX Two Text", serif; font-style: italic; font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+.rw-dot .rw-dot-sub { font-style: normal; font-size: 8px; }
+.rw-dot text.rw-dot-x { font-size: 11px; font-weight: 600; font-style: normal; }
+.rw-dot .rw-dot-main { font-style: italic; }
+.rw-dot .rw-dot-sub { font-style: italic; font-size: 7px; font-weight: 600; }
+.rw-lab-sub { font-size: 7px; font-style: italic; }
+.rw-fig-head .rw-howto { margin-bottom: 0.25rem !important; color: var(--ink); font-weight: 500; }
+.rw-btn { display: inline-flex; align-items: center; gap: 0.4em; }
+.rw-btn svg { width: 0.95em; height: 0.95em; flex: none; }
+/* stage message: text in the page font; symbols as the coloured keys; subscripts upright */
+.rw-stage .rw-msg { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+.rw-key sub, .rw-v sub, .rw-table th sub { font-style: normal; }
+.rw-key-x { font-style: italic; }
+.rw-key-x sub { font-style: normal; }
+/* stage: the message line on top, the equation always below it */
+.rw-stage { justify-content: flex-start; gap: 0.5rem; }
+.rw-stage .rw-msg { font-size: 0.92rem; color: var(--ink); line-height: 1.4; }
+.rw-eqs { display: flex; flex-direction: column; gap: 0.35rem; }
+/* phase message: a "Step k" tag, four progress dots, then the action */
+.rw-stage .rw-msg { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3rem 0.6rem; }
+.rw-phase { padding: 0.08rem 0.55rem; border-radius: 999px; background: var(--ink); color: var(--card); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; }
+.rw-dots { display: inline-flex; gap: 4px; }
+.rw-dots i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.rw-dots i.on { background: var(--ours-bar); }
+.rw-phase-text { font-weight: 500; }
+.rw-opk { font-family: "STIX Two Math", "Cambria Math", serif; padding: 0 0.15em; border-radius: 0.15em; background: color-mix(in srgb, var(--ours-bar) 40%, transparent); }
+/* sentence messages flow as normal text; only the phase message (tag, dots, action) is laid out as a row */
+.rw-stage .rw-msg { display: block; text-align: center; }
+.rw-stage .rw-msg:has(.rw-phase) { display: flex; }
+/* every message: tag and dots at a fixed place on the left, the text after them, so updates do not shift things around */
+.rw-stage .rw-msg:has(.rw-phase) { display: flex; flex-wrap: nowrap; justify-content: flex-start; align-items: flex-start; text-align: left; min-height: 2.8em; max-width: 34rem; margin: 0 auto; width: 100%; }
+.rw-phase, .rw-dots { flex: none; margin-top: 0.12em; }
+.rw-dots { margin-top: 0.42em; }
+.rw-phase-text { flex: 1; min-width: 0; }
+.rw-eqres { font-style: normal; white-space: nowrap; }
+.rw-eqres::first-letter { font-style: italic; }
+/* message row: tag, dots and text centred on one line */
+.rw-stage .rw-msg:has(.rw-phase) { align-items: center; }
+.rw-phase, .rw-dots { margin-top: 0; }
+.rw-phase { line-height: 1.5; }
+.rw-dots { align-self: center; }
+.rw-phase-text { line-height: 1.4; }
+/* message: tag and dots centred on the first line, the text centred on the line below */
+.rw-stage .rw-msg:has(.rw-phase) { flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0.55rem; row-gap: 0.3rem; min-height: 0; max-width: none; text-align: center; }
+.rw-phase-text { flex: 0 0 100%; text-align: center; min-height: 1.4em; }
+/* equation centred in the panel, whatever the result beside it */
+.rw-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; column-gap: 0.35em; }
+.rw-row > .rw-core { white-space: nowrap; }
+.rw-row > .rw-result { justify-self: start; }
+.rw-dots i { transition: background-color 0.3s ease, transform 0.3s ease; }
+.rw-dots i.on { transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .rw-dots i { transition: none; } }
+/* "becomes": the collapsing box keeps one line, clips what fades out */
+/* collapsed boxes keep the same box type before, during and after the animation, so nothing jumps when it ends */
+.rw-min.collapsed, .rw-max.collapsed { display: inline-block; position: relative; white-space: nowrap; vertical-align: baseline; }
+/* no clipping while collapsing: the sliding value stays visible, the old parts just fade out */
+.rw-ghost { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; }
+.rw-row > .rw-result { display: none; } /* the expression itself becomes the result */
+.rw-instant, .rw-instant * { transition: none !important; }
+.rw-btn.rw-icon { padding: 0.3rem 0.6rem; }
+.rw-btn:disabled { opacity: 0.4; cursor: default; }
+/* joined back/forward controls */
+.rw-pair { display: inline-flex; }
+.rw-pair .rw-btn:first-child { border-radius: 999px 0 0 999px; padding-left: 0.7rem; padding-right: 0.5rem; }
+.rw-pair .rw-btn:last-child { border-radius: 0 999px 999px 0; margin-left: -1px; }
+.rw-pair .rw-btn:focus-visible { position: relative; z-index: 1; }
+.rw-pair .rw-btn.rw-primary:last-child { box-shadow: inset 1px 0 0 color-mix(in srgb, #1a1609 18%, transparent); }
+.rw-pair:has(.rw-primary) .rw-btn:first-child { border-color: var(--ours-mark); color: color-mix(in srgb, var(--ink) 80%, transparent); }
+.rw-min.collapsed, .rw-max.collapsed { text-align: left; } /* the value starts at the box's left edge, so its slide lands exactly */
+.rw-floorline.e1 { stroke-dasharray: none; } /* entries are told apart by their labels, not by dashes */
+/* x_k^i in the widget formula: entry above, step below, both right after the x (like a math sub/superscript pair) */
+.rw-ss { display: inline-block; position: relative; font-size: 0.62em; width: 0.75em; height: 1.75em; vertical-align: -0.5em; margin-left: 0.05em; }
+.rw-ss .up, .rw-ss .dn { position: absolute; left: 0; font-size: 1em; font-style: normal; line-height: 1; }
+.rw-ss .up { top: 0; }
+.rw-ss .dn { bottom: 0; }
+/* widget: consistent, tighter sub/superscripts (smaller, closer to the letter, no extra line height) */
+.recur-widget sub, .recur-widget sup { font-size: 0.66em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+.recur-widget sub { top: 0.28em; margin-left: 0.02em; }
+.recur-widget sup { top: -0.48em; }
+.recur-widget .rw-v + sub, .recur-widget .rw-key-x sub { margin-left: -0.03em; } /* italic x: index tucked in */
+/* stacked index pair x_k^i: tight, left-aligned, no gap before "=" */
+.rw-ss { display: inline-grid; grid-template-rows: auto auto; width: auto; height: auto; font-size: 0.66em; line-height: 0.95; vertical-align: -0.42em; margin-left: 0; margin-right: 0.08em; position: static; }
+.rw-ss .up, .rw-ss .dn { position: static; font-size: 1em; text-align: left; }
+.rw-ss { line-height: 1.1; vertical-align: 0.68em; } /* grid baseline = the superscript row: raise it to superscript height; the subscript row then falls just below the line */
+/* italic correction: the superscript clears the top-right of the slanted x, the subscript stays tucked in */
+.rw-ss { margin-left: 0.04em; }
+.rw-ss .up { padding-left: 0.22em; }
+.rw-ss .dn { padding-left: 0; }
+.rw-idx { font-style: normal; margin-left: 0.02em; } /* x_k[i] */
+.rw-dot .rw-dot-idx { font-style: normal; font-size: 8px; font-weight: 600; }
+.rw-dot circle { r: 13px; }
+/* entry index [i]: smaller and lighter than the symbol it indexes */
+math .mm-idx { font-size: 0.82em; opacity: 0.62; }
+.rw-idx { font-size: 0.8em; opacity: 0.62; }
+.rw-key .rw-idx { font-size: 0.8em; }
+/* the dot labels x_k[i]: fit and centred inside the circle */
+.rw-dot circle { r: 14px; }
+.rw-dot text.rw-dot-x { font-size: 10px; }
+.rw-dot .rw-dot-idx { font-size: 7px; font-weight: 500; opacity: 0.65; }
+.rw-lab-idx { font-size: 7px; opacity: 0.7; }
+.rw-idx { margin-left: 0.08em; } /* a little air between the subscript and [i] */
+/* vector chart: dots show the entry number; a legend says which entry of the state each one is */
+.rw-dot text.rw-dot-n { font-family: inherit; font-style: normal; font-size: 11px; font-weight: 700; }
+.rw-legend { display: flex; justify-content: center; gap: 1.2rem; margin-top: 0.2rem; font-size: 0.85rem; }
+.rw-legend-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+.rw-legend-dot { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; font-size: 0.72rem; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--rw-x) 30%, var(--card)); border: 1.5px solid var(--rw-x); }
+.rw-legend-dot.e1 { background: var(--card); border-color: color-mix(in srgb, var(--rw-x) 60%, var(--ink)); }
+.rw-vector .rw-dot circle { r: 10.5px; } /* one digit inside: a smaller dot */
+/* legend: the same marks as in the chart */
+.rw-legend { flex-wrap: wrap; gap: 0.4rem 1.1rem; color: var(--muted); }
+.rw-legend-dot i { font-family: "STIX Two Math", serif; font-style: italic; font-weight: 600; font-size: 0.85rem; }
+.rw-legend-bar { display: inline-grid; place-items: end center; width: 1.3rem; height: 1.1rem; font-family: "STIX Two Math", serif; font-size: 0.72rem; line-height: 1; }
+.rw-legend-bar.cap { border-bottom: 2px solid var(--rw-r); color: var(--rw-r); background: linear-gradient(color-mix(in srgb, var(--rw-r) 14%, transparent), color-mix(in srgb, var(--rw-r) 14%, transparent)) top / 100% 55% no-repeat; place-items: start center; }
+.rw-legend-bar.floor { border-top: 2px solid var(--rw-s); color: color-mix(in srgb, var(--rw-s) 70%, var(--ink)); background: linear-gradient(color-mix(in srgb, var(--rw-s) 22%, transparent), color-mix(in srgb, var(--rw-s) 22%, transparent)) bottom / 100% 55% no-repeat; place-items: end center; font-family: inherit; font-weight: 700; }
+.rw-lab-n { font-family: inherit; font-weight: 700; font-size: 9px; }
+.rw-dot text.rw-dot-x { font-size: 12px; }
+/* vector chart: R_t matrices above the columns, and per-entry cap marks */
+.rw-mcell { fill: color-mix(in srgb, var(--rw-r) 13%, var(--card)); stroke: color-mix(in srgb, var(--rw-r) 45%, transparent); stroke-width: 0.6; }
+.rw-mtext { font-size: 7px; fill: color-mix(in srgb, var(--rw-r) 60%, var(--ink)); font-family: "STIX Two Math", serif; }
+.rw-capline-v { stroke-width: 1.6; }
+.rw-lab-capn { font-family: inherit; font-weight: 700; font-size: 7px; fill: var(--rw-r); }
+.rw-legend-item i { font-family: "STIX Two Math", serif; }
+.rw-legend-mat { display: inline-grid; grid-template-columns: 0.55rem 0.55rem; gap: 1px; }
+.rw-legend-mat i { width: 0.55rem; height: 0.55rem; border-radius: 1.5px; background: color-mix(in srgb, var(--rw-r) 13%, var(--card)); border: 0.6px solid color-mix(in srgb, var(--rw-r) 45%, transparent); }
+.rw-scell { fill: color-mix(in srgb, var(--rw-s) 20%, var(--card)); stroke: color-mix(in srgb, var(--rw-s) 60%, transparent); stroke-width: 0.6; }
+.rw-stext { font-size: 7px; fill: color-mix(in srgb, var(--rw-s) 55%, var(--ink)); font-family: "STIX Two Math", serif; }
+.rw-legend-svec i { background: color-mix(in srgb, var(--rw-s) 20%, var(--card)); border-color: color-mix(in srgb, var(--rw-s) 60%, transparent); }
+.rw-legend-svec { grid-template-rows: 0.55rem; }
+.rw-legend-svec { grid-template-columns: 0.55rem 0.55rem; }
+/* the state as a block with its value (entry 1 filled, entry 2 outlined) */
+.rw-xcell { fill: color-mix(in srgb, var(--rw-x) 22%, var(--card)); stroke: var(--rw-x); stroke-width: 1.4; }
+.rw-dot.e1 .rw-xcell { fill: var(--card); stroke: color-mix(in srgb, var(--rw-x) 70%, var(--ink)); }
+.rw-xtext { font-family: "STIX Two Math", serif; font-size: 11px; font-weight: 600; fill: var(--ink); }
+.rw-legend-cell { display: inline-block; width: 1.15rem; height: 0.9rem; border-radius: 3px; background: color-mix(in srgb, var(--rw-x) 22%, var(--card)); border: 1.4px solid var(--rw-x); }
+.rw-legend-cell.e1 { background: var(--card); border-color: color-mix(in srgb, var(--rw-x) 70%, var(--ink)); }
+.rw-legend-pair { display: inline-flex; gap: 2px; }
+.rw-legend-pair .rw-legend-cell { width: 0.85rem; height: 0.75rem; }
+/* vector step: x_k = [ entry 1 ; entry 2 ] in one bracketed column */
+.rw-vec-eq { display: flex; justify-content: center; align-items: center; gap: 0.4em; white-space: nowrap; }
+.rw-vecbr { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 0.25em; padding: 0.15em 0.55em; }
+.rw-vecbr::before, .rw-vecbr::after { content: ""; position: absolute; top: 0; bottom: 0; width: 0.32em; border: 1.5px solid var(--ink); }
+.rw-vecbr::before { left: 0; border-right: 0; border-radius: 2px 0 0 2px; }
+.rw-vecbr::after { right: 0; border-left: 0; border-radius: 0 2px 2px 0; }
+.rw-row.rw-vrow { display: block; opacity: 0; transform: translateY(4px); }
+.rw-stage.p1 .rw-row.rw-vrow { opacity: 1; transform: none; }
+/* blocks: every value tinted by what it is (R red, x blue, s yellow); computed values amber */
+.rw-arg[data-role="R"] { background: color-mix(in srgb, var(--rw-r) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rw-r) 35%, transparent); }
+.rw-arg[data-role="x"] { background: color-mix(in srgb, var(--rw-x) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rw-x) 35%, transparent); }
+.rw-arg[data-role="s"] { background: color-mix(in srgb, var(--rw-s) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rw-s) 50%, transparent); }
+.rw-arg { padding: 0 0.22em; margin: 0 0.04em; border-radius: 0.2em; }
+.rw-stage.p2 .rw-min .rw-arg.win { background-color: color-mix(in srgb, var(--ours-bar) 45%, transparent); box-shadow: inset 0 0 0 1.5px var(--ours-bar); }
+.rw-picked { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ours-bar) 60%, transparent); }
+.rw-stage.p3 .rw-maxwin { box-shadow: inset 0 0 0 1.5px var(--ours-bar); }
+/* once the whole expression has become its value, that value is the new state: a blue block */
+.rw-max.collapsed > .rw-picked { background: color-mix(in srgb, var(--rw-x) 16%, transparent); box-shadow: inset 0 0 0 1.2px var(--rw-x); font-weight: 600; }
+.rw-stage-legend { margin-top: 0.35rem; padding-top: 0.45rem; border-top: 1px dashed color-mix(in srgb, var(--ours-bar) 40%, transparent); }
+.rw-stage-legend .rw-legend { margin: 0; font-size: 0.8rem; }
+.rw-legend-mat.rw-legend-rsc, .rw-legend-mat.rw-legend-one { grid-template-columns: 0.55rem; }
+.rw-stage-legend { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+/* equation legend: small blocks tinted like the values in the formula */
+.rw-legend-blk { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 0.2rem; }
+.rw-legend-blk.r { background: color-mix(in srgb, var(--rw-r) 13%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rw-r) 35%, transparent); }
+.rw-legend-blk.x { background: color-mix(in srgb, var(--rw-x) 13%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rw-x) 35%, transparent); }
+.rw-legend-blk.s { background: color-mix(in srgb, var(--rw-s) 20%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rw-s) 50%, transparent); }
+.rw-legend-blk.k { background: color-mix(in srgb, var(--ours-bar) 45%, var(--card)); box-shadow: inset 0 0 0 1.5px var(--ours-bar); }
+/* chart legend: under the chart, same look */
+.rw-chart-legend { margin-top: 0.3rem; font-size: 0.8rem; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+.rw-legend-bar.cap, .rw-legend-bar.floor { width: 1.2rem; height: 0.85rem; }
+/* legend line marks: the shading touches its line, as in the chart (set: shading below the line; reset: above) */
+.rw-legend-bar.floor { background: color-mix(in srgb, var(--rw-s) 22%, transparent); }
+.rw-legend-bar.cap { background: color-mix(in srgb, var(--rw-r) 14%, transparent); }
+/* intermediate values (what each ⊗/min and ⊕/max keeps): violet, distinct from the yellow set values */
+.recur-widget { --rw-k: #7c5cc4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .recur-widget { --rw-k: #b9a3f0; } }
+.rw-stage.p2 .rw-min .rw-arg.win { background-color: color-mix(in srgb, var(--rw-k) 18%, transparent); box-shadow: inset 0 0 0 1.5px var(--rw-k); }
+.rw-min.collapsed .rw-picked, .rw-picked { background: color-mix(in srgb, var(--rw-k) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rw-k) 60%, transparent); }
+.rw-stage.p3 .rw-maxwin { background: color-mix(in srgb, var(--rw-k) 22%, transparent); box-shadow: inset 0 0 0 1.5px var(--rw-k); }
+.rw-legend-blk.k { background: color-mix(in srgb, var(--rw-k) 16%, var(--card)); box-shadow: inset 0 0 0 1.5px var(--rw-k); }
+/* the open footer row stops clipping once settled, so the widget's controls can stick */
+.recur-collapse.open.settled .recur-collapse-inner { overflow: visible; }
+/* widget controls: a sticky bar under the page's top bar while the widget is in view */
+.rw-controls { position: sticky; top: 2.75rem; z-index: 15; margin: 0 -1.25rem 0.8rem; padding: 0.55rem 1.25rem; background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+@media (max-width: 44rem) { .rw-controls { margin-left: -0.9rem; margin-right: -0.9rem; padding-left: 0.9rem; padding-right: 0.9rem; } }
+/* phones: the sticky controls on one row — icons only, except Step */
+@media (max-width: 30rem) {
+  .rw-controls { flex-wrap: nowrap; gap: 0.35rem; }
+  .rw-controls .rw-btn:not(.rw-primary) > span { display: none; }
+  .rw-controls .rw-btn { padding: 0.3rem 0.6rem; }
+}
+/* the how-to hint, at the right end of the sticky controls */
+.rw-hint { margin-left: auto; padding-left: 0.6rem; max-width: 15rem; font-size: 0.8rem; line-height: 1.3; color: var(--muted); text-align: right; }
+@media (max-width: 44rem) { .rw-hint { display: none; } }
+@media (min-width: 44.01rem) { .rw-controls { flex-wrap: nowrap; align-items: center; } .rw-hint { flex: 1 1 auto; min-width: 8rem; max-width: 16rem; } }
+/* buttons never squeeze; the hint is one left-aligned line under them */
+.rw-controls .rw-btn, .rw-pair { flex: none; white-space: nowrap; }
+@media (min-width: 44.01rem) { .rw-controls { flex-wrap: wrap; } .rw-hint { flex: 0 0 100%; max-width: none; min-width: 0; margin-left: 0; padding-left: 0.1rem; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+/* breathing room: around the hint line, and on both sides of the bar's bottom rule */
+@media (min-width: 44.01rem) { .rw-hint { margin-top: 0.3rem; } }
+.rw-controls { row-gap: 0.35rem; padding-bottom: 0.85rem; margin-bottom: 1.15rem; }
+.rw-totable { display: inline-flex; align-items: center; gap: 0.15em; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 0.18em; }
+.rw-totable:hover { text-decoration-color: currentColor; }
+.rw-totable svg { width: 0.95em; height: 0.95em; }
+.rw-totable:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+.rw-stage-head { margin: 0 0 0.1rem; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; font-size: 0.92rem; font-weight: 700; color: var(--ink); text-align: left; }
+/* clip (not hidden) while opening/closing: 'hidden' makes the panel the sticky bar's scroll container,
+   pushing the bar down by its sticky offset until the panel settles, then it snapped up */
+.recur-foot .recur-collapse-inner { overflow: clip; }

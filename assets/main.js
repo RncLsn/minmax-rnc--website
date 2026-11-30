@@ -647,6 +647,10 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   const rows = Array.from(card.querySelectorAll('.recur-foot .compare-toggle')).map((btn) => ({ btn, panel: document.getElementById(btn.getAttribute('aria-controls')) })).filter((r) => r.panel);
   const set = (row, open) => {
     row.btn.setAttribute('aria-expanded', String(open));
+    // 'settled': fully open, so the panel stops clipping its content (sticky elements inside can stick)
+    row.panel.classList.remove('settled');
+    clearTimeout(row.settleTimer);
+    if (open) row.settleTimer = setTimeout(() => row.panel.classList.add('settled'), 400);
     row.panel.classList.toggle('open', open);
     row.panel.toggleAttribute('inert', !open);
   };
