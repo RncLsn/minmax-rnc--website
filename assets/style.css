@@ -1885,3 +1885,6 @@ html:not(.js) .rnc-diagram .dg-title .dg-cap-text > [data-cap="2"] { display: no
 .recur-card > .recur-controls .tabs { background: color-mix(in srgb, var(--ink) 9%, var(--strip)); }
 .rw-hint { color: color-mix(in srgb, var(--muted) 70%, var(--card)); } /* a quiet hint under the buttons */
 .rw-hint .rw-totable { color: inherit; }
+.alg-toggle, .alg-toggle:focus-visible { border-radius: 0; } /* a straight underline (rounded corners bend a bottom border at its ends) */
+.lead.lead-big { font-size: 1.3rem; line-height: 1.5; } /* section 4: the one-line claim, a step up from the other leads */
+@media (max-width: 30rem) { .lead.lead-big .unit { display: inline; } } /* phones: one flowing sentence */

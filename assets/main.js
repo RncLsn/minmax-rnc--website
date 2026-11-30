@@ -773,6 +773,17 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
 })();
 
+// Two-option switches: tapping anywhere on one, even on the option already selected, switches to the other.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('.tabs button[aria-pressed="true"]');
+  if (!b) return;
+  const opts = Array.from(b.closest('.tabs').querySelectorAll('button'));
+  if (opts.length !== 2) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  opts.find((o) => o !== b).click();
+}, true);
+
 // Recurrence card switches: a white thumb that slides under the selected option.
 (function () {
   document.querySelectorAll('.recur-controls .tabs').forEach((g) => {
