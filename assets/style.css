@@ -2062,3 +2062,33 @@ math .chip-sym { transform: translateY(-0.14em); } /* a lone symbol with a subsc
 .recur-titlebar .recur-controls-head .tabs button, .recur-titlebar .recur-controls-head .tabs button[aria-pressed="true"] { padding: 0.2rem 0.65rem; border-radius: 6px; }
 .recur-titlebar .recur-controls-head .tabs .thumb { top: 2px; bottom: 2px; border-radius: 6px; }
 .recur-titlebar .recur-controls-head .ctl { gap: 0.4rem; }
+.prop-nav.two-by-two { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; } /* not one row: 2 x 2 */
+/* storyline: a phrase ending with a colon always ends its line */
+.storyline .ph.ph-colon { display: block; }
+/* "arithmetic +,× → MinMax ⊕,⊗": only the operator pairs are highlighted; no marker underneath */
+.op-phrase, .op-phrase[data-concept] { background: none; padding: 0; }
+.op-phrase math { background: linear-gradient(transparent 12%, var(--hl) 12%, var(--hl) 96%, transparent 96%); border-radius: 0.12em; padding-inline: 0.08em; }
+/* the four properties in the storyline: a thinner underline */
+.prop-u { text-decoration-thickness: 1.25px; }
+.prop-nav.two-by-two .dl-item { justify-content: center; } /* in the 2 x 2 grid, each chip's icon and name sit centred */
+/* hero links, when they cannot share one row: a symmetric 2 x 2 grid of equal-width chips */
+nav.links.two-by-two { display: grid; grid-template-columns: repeat(2, 1fr); width: fit-content; margin-inline: auto; }
+nav.links.two-by-two > a { justify-content: center; text-align: center; }
+nav.links.two-by-two { grid-template-columns: repeat(2, max-content); } /* each column as wide as its widest chip: aligned 2 x 2, labels on one line */
+nav.links.two-by-two > a { white-space: nowrap; }
+/* section 4's chips in 2 x 2: icon and name on the left, the check pinned to the right edge, so checks line up */
+#properties .prop-nav.two-by-two a.dl-item { justify-content: flex-start; }
+#properties .prop-nav.two-by-two a.dl-item::after { margin-left: auto; }
+/* very narrow phones: the hero chips a touch smaller, so the 2 x 2 fits */
+@media (max-width: 380px) { nav.links a { padding: 0.42rem 0.75rem; font-size: 0.82rem; } }
+/* section 4 chips in 2 x 2: icon and name centred in the space left of the check */
+#properties .prop-nav.two-by-two a.dl-item .dl-icon { margin-left: auto; }
+/* very narrow phones: the property chips a touch smaller, so the 2 x 2 fits */
+@media (max-width: 380px) { .prop-nav .dl-item { font-size: 0.95rem; } #properties .prop-nav a.dl-item { padding-right: 0.55em; } }
+/* narrow screens, where the section number sits inline: a subtitle on its own line starts under the number,
+   aligned with the text below */
+@media (max-width: 52rem) {
+  h2:has(> .sec-n):not(.sub-inline) .sec-t > .sec-sub { margin-left: calc(-1.48 * clamp(1.6rem, 4vw, 2.2rem)); }
+}
+.storyline .good, h2 .sec-sub .good { font-weight: 650; } /* "100%": a little lighter */
+h3.results-sub .good { font-weight: 650; }

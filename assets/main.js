@@ -469,6 +469,25 @@ function stepperState() {
   update();
 })();
 
+// The four-property chips and the hero's four links: one row when they fit; otherwise a 2x2 grid rather than 3 + 1.
+(function () {
+  document.querySelectorAll('.prop-nav, nav.links').forEach((nav) => {
+    const items = () => Array.from(nav.querySelectorAll('.dl-item, :scope > a'));
+    function check() {
+      if (nav.classList.contains('stuck')) { nav.classList.remove('two-by-two'); return; }
+      nav.classList.remove('two-by-two');
+      const tops = items().map((a) => Math.round(a.getBoundingClientRect().top));
+      nav.classList.toggle('two-by-two', new Set(tops).size > 1);
+    }
+    check();
+    if (window.ResizeObserver) new ResizeObserver(check).observe(nav);
+    else addEventListener('resize', check);
+    let wasStuck = nav.classList.contains('stuck'); // re-check only when the stuck state changes (not on our own class toggles)
+    new MutationObserver(() => { const st = nav.classList.contains('stuck'); if (st !== wasStuck) { wasStuck = st; check(); } }).observe(nav, { attributes: true, attributeFilter: ['class'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
+  });
+})();
+
 // Section headings with a subheader: mark when the subheader fits on the title's line, so the
 // stylesheet can add the separator between them (and drop it when the subheader wraps below).
 (function () {
