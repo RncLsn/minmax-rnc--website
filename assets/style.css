@@ -2344,8 +2344,25 @@ mover.pd > mo:last-child { font-size: 0.7em; transform: translateY(-0.08em); } /
 .formula .ind-in { font-size: 0.82em; }
 /* an invisible copy of the trailing "for all ..." on the left keeps the main inequality centred; the line is about 18em wide, so it shrinks to the box on phones */
 .formula.norm-frac { container-type: inline-size; }
-.formula.norm-frac > math { font-size: min(1em, calc(100cqi / 22)); }
+.formula.norm-frac > math { font-size: min(1em, calc(100cqi / 20.4)); }
 /* norm bars around a tall fraction: two hairlines each side, drawn as backgrounds (stretched glyphs come out too heavy) */
-mpadded.norm-bars { --l: linear-gradient(currentColor, currentColor); padding: 0.1em 0.42em 0.06em; background-image: var(--l), var(--l), var(--l), var(--l); background-repeat: no-repeat; background-size: max(1px, 0.05em) 100%; background-position: 0 0, 0.15em 0, calc(100% - 0.15em) 0, 100% 0; }
+mpadded.norm-bars { --l: linear-gradient(currentColor, currentColor); padding: 0.1em 0.42em 0.06em; background-image: var(--l), var(--l), var(--l), var(--l); background-repeat: no-repeat; background-size: 1px 100%; background-position: left top, left round(0.15em, 1px) top, right round(0.15em, 1px) top, right top; }
 math .norm-sub { font-size: 0.62em; margin-left: 0.12em; } /* the norm's name: a touch smaller than a normal subscript (0.71em), off the bar; an explicit size replaces the automatic script scaling */
-mpadded.norm-bars.nb-sm { padding: 0 0.34em; background-position: 0 0, 0.13em 0, calc(100% - 0.13em) 0, 100% 0; } /* norms of single symbols: bars of letter height (set by the mpadded), a tighter gap */
+mpadded.norm-bars.nb-sm { padding: 0 0.34em; background-position: left top, left round(0.13em, 1px) top, right round(0.13em, 1px) top, right top; } /* norms of single symbols: bars of letter height (set by the mpadded), a tighter gap */
+/* MinMax pseudo-gradients: a technical box between the cards, before Stability */
+.cards > .tech-pseudograd { margin: 0; }
+.tech-pseudograd p { margin: 0 0 0.7rem; }
+.tech-pseudograd p:last-child { margin-bottom: 0.1rem; }
+.tech-pseudograd .formula { margin: 0.6rem 0 0.8rem; }
+.tech-pseudograd > p:first-of-type { margin-bottom: 0.1rem; }
+.tech-pseudograd .see-more { font-size: 0.9rem; color: var(--link-accent); white-space: nowrap; }
+.tech-pseudograd .pg-more { padding-top: 0.6rem; }
+.tech-pseudograd .see-more .sm-labels { display: inline; } /* one label at a time: the chevron sits right after it */
+.tech-pseudograd .see-more .when-open, .tech-pseudograd .see-more[aria-expanded="true"] .when-closed { display: none; }
+.tech-pseudograd .see-more[aria-expanded="true"] .when-open { display: inline; }
+.up-link .up-arrow { display: inline-block; text-decoration: none; } /* a link to material above: the arrow, not underlined */
+.formula .q-small { font-size: 0.82em; } /* a trailing quantifier: quieter than the inequality it qualifies */
+mover.pd + mpadded.op { margin-left: 0.06em; } /* a pseudo-derivative followed by a function chip: close up */
+/* the parameter-to-loss bound: about 17em wide, shrunk to the box on phones */
+.formula.loss-eq { container-type: inline-size; }
+.formula.loss-eq > math { font-size: min(1em, calc(100cqi / 18)); }

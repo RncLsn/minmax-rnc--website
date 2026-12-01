@@ -1035,4 +1035,16 @@ document.addEventListener('click', (e) => {
       });
     });
   });
+  // a link to a footer panel (e.g. "see Bounded states") opens that row and brings it into view
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    const panel = a && document.getElementById(a.getAttribute('href').slice(1));
+    const btn = panel && document.querySelector('.card-foot-toggle[aria-controls="' + panel.id + '"]');
+    if (!btn || btn.hidden) return;
+    e.preventDefault();
+    // bring the row into view first, then open it: the toggle holds the row in place while panels change
+    jumpBy(btn.getBoundingClientRect().top - Math.min(260, innerHeight * 0.3));
+    if (btn.getAttribute('aria-expanded') !== 'true') btn.click();
+    btn.focus({ preventScroll: true });
+  });
 })();
