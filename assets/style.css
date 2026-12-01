@@ -1,4 +1,6 @@
 /* minmaxrnc.org: poster palette (amber bands, cream sections), light and dark. */
+/* Math: Latin Modern Math (LaTeX's font), served with the site so formulas look the same on every device */
+@font-face { font-family: "Latin Modern Math Web"; src: url("fonts/latinmodern-math.woff2") format("woff2"); font-display: swap; }
 :root {
   --band: #ffc13b;
   --page: #fff8e6;
@@ -473,7 +475,7 @@ table.compare { table-layout: fixed; }
 .formula .notation-tabs .tabs-label { align-self: center; margin: 0 0 1px 0.5rem; font-size: 0.95em; font-weight: 500; font-style: italic; color: var(--muted); white-space: nowrap; } /* says what the tabs choose */
 .formula .notation-tabs .tabs-label::before { content: "\2190\00a0"; font-style: normal; } /* ← pointing at the tabs */
 @media (max-width: 30rem) { .neurons-general .formula math[display="block"] { font-size: 0.76em; } }
-math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; }
+math { font-family: "Latin Modern Math Web", "STIX Two Math", "Cambria Math", "Latin Modern Math", math; }
 p math, h2 math { font-size: 1.08em; } /* maths fonts run small next to the sans-serif text */
 h2 math { font-weight: 400; }
 /* operator chips: + × ⊕ ⊗ max min, shown as objects worth attention, in text and in equations.
@@ -548,7 +550,7 @@ h2.sub-inline .sec-sub::before { content: ""; display: inline-block; width: 2px;
 .tl-marker.floor .bar, .tl-marker.floor .tri { stroke: var(--yes); fill: var(--yes); }
 .tl-marker.future { opacity: 0.4; }
 .tl-marker:hover .bar, .tl-marker.dragging .bar { stroke-width: 5; }
-.tl-marker .sym { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; font-style: normal; font-size: 17px; }
+.tl-marker .sym { font-family: "Latin Modern Math Web", "STIX Two Math", "Cambria Math", "Latin Modern Math", math; font-style: normal; font-size: 17px; }
 .tl-marker.cap .sym { fill: var(--no); }
 .tl-marker.floor .sym { fill: var(--yes); }
 @media (max-width: 30rem) { .tl-marker .sym { font-size: 19px; } }
@@ -900,7 +902,7 @@ h2 .sec-sub .ph { display: inline-block; } /* subheader phrases (from the storyl
 .unit { display: inline-block; } /* a phrase kept on one line when it fits: lines break between units */
 /* an example temporal pattern in running text: italic, with its events as maths-style letters */
 .pattern { font-style: italic; color: var(--ink); white-space: nowrap; }
-.pattern i { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", serif; font-size: 1.08em; line-height: 0; padding-inline: 0.03em; }
+.pattern i { font-family: "Latin Modern Math Web", "STIX Two Math", "Cambria Math", "Latin Modern Math", serif; font-size: 1.08em; line-height: 0; padding-inline: 0.03em; }
 /* a short list inside a property card */
 .card p.list-intro { margin-top: 0.6rem; }
 .card-list { margin: 0.3rem 0 0; padding-left: 1.2rem; }
@@ -1378,7 +1380,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .rw-btn.rw-primary { background: var(--ours-mark); border-color: var(--ours-mark); color: #1a1609; }
 .rw-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .rw-status { font-size: 0.85rem; color: var(--muted); }
-.rw-v, .rw-fn, .rw-num, .rw-stage, .rw-table th { font-family: "STIX Two Math", "STIX Two Text", "Cambria Math", serif; }
+.rw-v, .rw-fn, .rw-num, .rw-stage, .rw-table th { font-family: "Latin Modern Math Web", "STIX Two Math", "STIX Two Text", "Cambria Math", serif; }
 .rw-v { font-style: italic; }
 .rw-fn { font-style: normal; }
 /* stage */
@@ -1406,7 +1408,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .rw-table td { border-left: 1px solid var(--line); transition: background-color 0.3s ease; }
 .rw-table td.rw-current { background: color-mix(in srgb, var(--ours-mark) 14%, transparent); }
 .rw-table tr.rw-x td { border-top: 1px solid var(--line); }
-.rw-table input { width: 2.1em; padding: 0.15rem 0; border: 1px solid var(--line); border-radius: 5px; background: var(--card); font: inherit; font-family: "STIX Two Math", "STIX Two Text", serif; text-align: center; color: var(--ink); -moz-appearance: textfield; }
+.rw-table input { width: 2.1em; padding: 0.15rem 0; border: 1px solid var(--line); border-radius: 5px; background: var(--card); font: inherit; font-family: "Latin Modern Math Web", "STIX Two Math", "STIX Two Text", serif; text-align: center; color: var(--ink); -moz-appearance: textfield; }
 .rw-table input::-webkit-outer-spin-button, .rw-table input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .rw-mat { display: inline-grid; gap: 2px; }
 .rw-mat.d1 { grid-template-columns: auto; }
@@ -1416,7 +1418,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .rw-state.shown .rw-num { opacity: 1; transform: none; }
 .rw-note { margin: 0.6rem 0 0 !important; font-size: 0.82rem; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .rw-row, .rw-arg, .rw-result, .rw-state .rw-num, .rw-table td { transition: none; } .rw-min.collapsed .rw-picked { animation: none; } }
-.rw-sym { font-family: "STIX Two Math", "Cambria Math", serif; padding: 0 0.05em; }
+.rw-sym { font-family: "Latin Modern Math Web", "STIX Two Math", "Cambria Math", serif; padding: 0 0.05em; }
 /* widget chart */
 .rw-chart { margin: 0 0 0.6rem; overflow-x: auto; }
 .rw-svg { display: block; width: 100%; max-width: 30rem; min-width: 18rem; height: auto; margin: 0 auto; overflow: visible; }
@@ -1430,7 +1432,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .rw-floorline { stroke: color-mix(in srgb, var(--ours-bar) 85%, var(--ink)); stroke-width: 2; }
 .rw-floor.e1 { fill: color-mix(in srgb, var(--prop-c) 18%, transparent); }
 .rw-floorline.e1 { stroke: var(--prop-c); }
-.rw-lab { font-size: 10px; font-family: "STIX Two Math", serif; fill: var(--muted); }
+.rw-lab { font-size: 10px; font-family: "Latin Modern Math Web", "STIX Two Math", serif; fill: var(--muted); }
 .rw-trail { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; opacity: 0.55; }
 .rw-trail.e1 { stroke: var(--prop-t); }
 .rw-pt { fill: var(--ink); opacity: 0.6; }
@@ -1442,7 +1444,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 @media (prefers-reduced-motion: reduce) { .rw-dot, .rw-col { transition: none; } }
 /* widget values: tappable buttons (no number spinners), a clean focus ring, and a 0–9 picker */
 .recur-widget { position: relative; }
-.rw-val { min-width: 2.1em; min-height: 2em; padding: 0.1rem 0.3rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); font: inherit; font-family: "STIX Two Math", "STIX Two Text", serif; font-size: 1rem; color: var(--ink); cursor: pointer; }
+.rw-val { min-width: 2.1em; min-height: 2em; padding: 0.1rem 0.3rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); font: inherit; font-family: "Latin Modern Math Web", "STIX Two Math", "STIX Two Text", serif; font-size: 1rem; color: var(--ink); cursor: pointer; }
 .rw-val:hover { border-color: color-mix(in srgb, var(--ours-bar) 70%, var(--line)); background: color-mix(in srgb, var(--ours-mark) 10%, var(--card)); }
 .rw-val:focus { outline: none; }
 .rw-val:focus-visible, .rw-val[aria-expanded="true"] { position: relative; z-index: 1; border-color: var(--ours-bar); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ours-mark) 55%, transparent); }
@@ -1454,7 +1456,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .rw-wheel { position: relative; height: 170px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: none; }
 .rw-wheel::-webkit-scrollbar { display: none; }
 .rw-wheel-pad { height: 68px; }
-.rw-wheel-item { height: 34px; display: grid; place-items: center; scroll-snap-align: center; font-family: "STIX Two Math", "STIX Two Text", serif; font-size: 1.1rem; color: var(--muted); cursor: pointer; user-select: none; }
+.rw-wheel-item { height: 34px; display: grid; place-items: center; scroll-snap-align: center; font-family: "Latin Modern Math Web", "STIX Two Math", "STIX Two Text", serif; font-size: 1.1rem; color: var(--muted); cursor: pointer; user-select: none; }
 .rw-wheel-item.on { color: var(--ink); font-weight: 700; }
 .rw-pad:focus-within { box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.35), 0 0 0 2px color-mix(in srgb, var(--ours-mark) 55%, transparent); }
 @media (pointer: coarse) { .rw-val { min-width: 2.5em; min-height: 2.4em; } }
@@ -1516,7 +1518,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .rw-fig-head { margin-bottom: 0.5rem; }
 .rw-fig-head h4 { margin: 0 0 0.15rem; font-size: 0.92rem; font-weight: 700; color: var(--ink); }
 .rw-fig-head p { margin: 0 !important; font-size: 0.85rem; line-height: 1.45; color: var(--muted); }
-.rw-key { font-family: "STIX Two Math", "STIX Two Text", serif; padding: 0 0.15em; border-radius: 0.2em; color: var(--ink); }
+.rw-key { font-family: "Latin Modern Math Web", "STIX Two Math", "STIX Two Text", serif; padding: 0 0.15em; border-radius: 0.2em; color: var(--ink); }
 .rw-key sub { font-size: 0.75em; }
 .rw-key-r { background: color-mix(in srgb, var(--rw-r) 18%, transparent); }
 .rw-key-s { background: color-mix(in srgb, var(--rw-s) 26%, transparent); }
@@ -1531,7 +1533,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .rw-axis { font-size: 9.5px; fill: color-mix(in srgb, var(--ink) 55%, transparent); font-variant-numeric: tabular-nums; }
 .rw-axis-title { font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; fill: color-mix(in srgb, var(--ink) 55%, transparent); }
 .rw-axisline, .rw-tick { shape-rendering: auto; stroke-linecap: butt; } /* the line ends exactly at the arrow's point */
-.rw-dot text.rw-dot-x { font-family: "STIX Two Math", "STIX Two Text", serif; font-style: italic; font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+.rw-dot text.rw-dot-x { font-family: "Latin Modern Math Web", "STIX Two Math", "STIX Two Text", serif; font-style: italic; font-size: 12.5px; font-weight: 600; fill: var(--ink); }
 .rw-dot .rw-dot-sub { font-style: normal; font-size: 8px; }
 .rw-dot text.rw-dot-x { font-size: 11px; font-weight: 600; font-style: normal; }
 .rw-dot .rw-dot-main { font-style: italic; }
@@ -1556,7 +1558,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .rw-dots i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 18%, transparent); }
 .rw-dots i.on { background: var(--ours-bar); }
 .rw-phase-text { font-weight: 500; }
-.rw-opk { font-family: "STIX Two Math", "Cambria Math", serif; padding: 0 0.15em; border-radius: 0.15em; background: color-mix(in srgb, var(--ours-bar) 40%, transparent); }
+.rw-opk { font-family: "Latin Modern Math Web", "STIX Two Math", "Cambria Math", serif; padding: 0 0.15em; border-radius: 0.15em; background: color-mix(in srgb, var(--ours-bar) 40%, transparent); }
 /* sentence messages flow as normal text; only the phase message (tag, dots, action) is laid out as a row */
 .rw-stage .rw-msg { display: block; text-align: center; }
 .rw-stage .rw-msg:has(.rw-phase) { display: flex; }
@@ -1641,29 +1643,29 @@ math .mm-idx { font-size: 0.82em; opacity: 0.62; }
 .rw-vector .rw-dot circle { r: 10.5px; } /* one digit inside: a smaller dot */
 /* legend: the same marks as in the chart */
 .rw-legend { flex-wrap: wrap; gap: 0.4rem 1.1rem; color: var(--muted); }
-.rw-legend-dot i { font-family: "STIX Two Math", serif; font-style: italic; font-weight: 600; font-size: 0.85rem; }
-.rw-legend-bar { display: inline-grid; place-items: end center; width: 1.3rem; height: 1.1rem; font-family: "STIX Two Math", serif; font-size: 0.72rem; line-height: 1; }
+.rw-legend-dot i { font-family: "Latin Modern Math Web", "STIX Two Math", serif; font-style: italic; font-weight: 600; font-size: 0.85rem; }
+.rw-legend-bar { display: inline-grid; place-items: end center; width: 1.3rem; height: 1.1rem; font-family: "Latin Modern Math Web", "STIX Two Math", serif; font-size: 0.72rem; line-height: 1; }
 .rw-legend-bar.cap { border-bottom: 2px solid var(--rw-r); color: var(--rw-r); background: linear-gradient(color-mix(in srgb, var(--rw-r) 14%, transparent), color-mix(in srgb, var(--rw-r) 14%, transparent)) top / 100% 55% no-repeat; place-items: start center; }
 .rw-legend-bar.floor { border-top: 2px solid var(--rw-s); color: color-mix(in srgb, var(--rw-s) 70%, var(--ink)); background: linear-gradient(color-mix(in srgb, var(--rw-s) 22%, transparent), color-mix(in srgb, var(--rw-s) 22%, transparent)) bottom / 100% 55% no-repeat; place-items: end center; font-family: inherit; font-weight: 700; }
 .rw-lab-n { font-family: inherit; font-weight: 700; font-size: 9px; }
 .rw-dot text.rw-dot-x { font-size: 12px; }
 /* vector chart: R_t matrices above the columns, and per-entry cap marks */
 .rw-mcell { fill: color-mix(in srgb, var(--rw-r) 13%, var(--card)); stroke: color-mix(in srgb, var(--rw-r) 45%, transparent); stroke-width: 0.6; }
-.rw-mtext { font-size: 7px; fill: color-mix(in srgb, var(--rw-r) 60%, var(--ink)); font-family: "STIX Two Math", serif; }
+.rw-mtext { font-size: 7px; fill: color-mix(in srgb, var(--rw-r) 60%, var(--ink)); font-family: "Latin Modern Math Web", "STIX Two Math", serif; }
 .rw-capline-v { stroke-width: 1.6; }
 .rw-lab-capn { font-family: inherit; font-weight: 700; font-size: 7px; fill: var(--rw-r); }
-.rw-legend-item i { font-family: "STIX Two Math", serif; }
+.rw-legend-item i { font-family: "Latin Modern Math Web", "STIX Two Math", serif; }
 .rw-legend-mat { display: inline-grid; grid-template-columns: 0.55rem 0.55rem; gap: 1px; }
 .rw-legend-mat i { width: 0.55rem; height: 0.55rem; border-radius: 1.5px; background: color-mix(in srgb, var(--rw-r) 13%, var(--card)); border: 0.6px solid color-mix(in srgb, var(--rw-r) 45%, transparent); }
 .rw-scell { fill: color-mix(in srgb, var(--rw-s) 20%, var(--card)); stroke: color-mix(in srgb, var(--rw-s) 60%, transparent); stroke-width: 0.6; }
-.rw-stext { font-size: 7px; fill: color-mix(in srgb, var(--rw-s) 55%, var(--ink)); font-family: "STIX Two Math", serif; }
+.rw-stext { font-size: 7px; fill: color-mix(in srgb, var(--rw-s) 55%, var(--ink)); font-family: "Latin Modern Math Web", "STIX Two Math", serif; }
 .rw-legend-svec i { background: color-mix(in srgb, var(--rw-s) 20%, var(--card)); border-color: color-mix(in srgb, var(--rw-s) 60%, transparent); }
 .rw-legend-svec { grid-template-rows: 0.55rem; }
 .rw-legend-svec { grid-template-columns: 0.55rem 0.55rem; }
 /* the state as a block with its value (entry 1 filled, entry 2 outlined) */
 .rw-xcell { fill: color-mix(in srgb, var(--rw-x) 22%, var(--card)); stroke: var(--rw-x); stroke-width: 1.4; }
 .rw-dot.e1 .rw-xcell { fill: var(--card); stroke: color-mix(in srgb, var(--rw-x) 70%, var(--ink)); }
-.rw-xtext { font-family: "STIX Two Math", serif; font-size: 11px; font-weight: 600; fill: var(--ink); }
+.rw-xtext { font-family: "Latin Modern Math Web", "STIX Two Math", serif; font-size: 11px; font-weight: 600; fill: var(--ink); }
 .rw-legend-cell { display: inline-block; width: 1.15rem; height: 0.9rem; border-radius: 3px; background: color-mix(in srgb, var(--rw-x) 22%, var(--card)); border: 1.4px solid var(--rw-x); }
 .rw-legend-cell.e1 { background: var(--card); border-color: color-mix(in srgb, var(--rw-x) 70%, var(--ink)); }
 .rw-legend-pair { display: inline-flex; gap: 2px; }
@@ -2007,3 +2009,36 @@ pre.bib { background: color-mix(in srgb, var(--ours-mark) 7%, var(--card)); bord
 /* group-free / group-based inside running text: a highlighter stripe in the badge colour (the results note keeps badges, as a legend) */
 .card-foot .ability-badge { --hl: color-mix(in srgb, var(--ability-c) 18%, transparent); display: inline; padding: 0; border-radius: 0.08em; font-size: inherit; font-weight: inherit; line-height: inherit; box-shadow: none; color: color-mix(in srgb, currentColor 40%, var(--ink)); background: linear-gradient(transparent 21%, var(--hl) 21%, var(--hl) 98%, transparent 98%); white-space: nowrap; }
 .card-foot .ability-badge.group { --hl: color-mix(in srgb, var(--ability-g) 18%, transparent); box-shadow: none; color: color-mix(in srgb, currentColor 40%, var(--ink)); background: linear-gradient(transparent 21%, var(--hl) 21%, var(--hl) 98%, transparent 98%); }
+/* "Where it is critical": cases grouped under the requirement they need */
+.card-foot .cf-group { margin: 0.7rem 0 0.1rem; font-weight: 700; }
+.card-foot .recur-collapse-inner > .cf-group:first-child { margin-top: 0; }
+/* Latin Modern is smaller than the sans text: inline maths in running text a touch larger */
+:is(p, li) math:not([display="block"]) { font-size: 1.08em; }
+/* Sensitivity: the sensitivity factor ∂y_T/∂z_t chipped in the property colour, wherever it appears */
+math .chip-f { padding: 0.12em 0.18em; margin-inline: 0.06em; border-radius: 0.3em; background: color-mix(in srgb, var(--prop-c) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--prop-c) 40%, transparent); }
+math .chip-f { padding-block: 0.2em; } /* a little more room above and below */
+math .chip-f { padding-top: 0.3em; padding-bottom: 0.22em; } /* the ∂ reaches the top of its box: a bit more room above */
+/* the defining statement of a property, set apart as a definition box */
+.def-box { margin: 0.9rem 0; padding: 0.7rem 0.95rem; border-left: 3px solid var(--prop-c); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--prop-c) 8%, var(--card)); }
+.def-box > b:first-child { color: color-mix(in srgb, var(--prop-c) 55%, var(--ink)); }
+.def-box { padding: 0.55rem 0.8rem; border-left: 0; border-radius: 8px; background: color-mix(in srgb, var(--prop-c) 5%, var(--card)); } /* gentler: a faint tint only */
+.def-box > b:first-child { color: inherit; }
+.card .def-box { margin-inline: -21.6px; padding-inline: 21.6px; border-radius: 0; } /* tint runs to the card's edges; text stays aligned with the paragraphs around it */
+.card .recur-collapse-inner p.def-box { margin-inline: -21.6px; padding-inline: 21.6px; border-radius: 0; }
+#sensitivity-more-2 .formula { border: 0; box-shadow: none; } /* the precise notion: formulas without the yellow frame */
+#sensitivity-more-2 .formula { padding-block: 0.2rem; margin-block: 0.5rem; background: none; } /* frameless: no box padding left to fill */
+#sensitivity-more-2 .formula + p:has(> b:first-child) { margin-top: 0.9rem; } /* a new headed paragraph after an equation gets its own breathing room */
+.formula math .chip-f:has(> mo) { padding: 0.36em 0.45em 0.3em; } /* the displayed definition chip: roomier than a single factor's */
+.formula math .chip-f:has(> mo) { padding: 0.42em 0.45em 0.46em; } /* even space all round (the subscript t hangs lowest) */
+.formula math .chip-f:has(> mo) { padding-top: 0.48em; }
+.formula math .chip-f { margin-inline: 0; } /* inside displayed formulas the operator spacing alone sets the gaps, so every = is spaced alike */
+math .chip-sym { transform: translateY(-0.14em); } /* a lone symbol with a subscript: centred on the = sign */
+/* footnotes under a group of cards */
+.fn-ref { font-size: 0.75em; line-height: 0; }
+.fn-ref a { color: var(--link-accent); text-decoration: none; font-weight: 700; padding: 0 0.05em; }
+.footnote { margin: 1rem 0 0; padding-inline: 10px; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
+.footnote .fn-mark { font-weight: 700; color: var(--link-accent); margin-right: 0.15em; }
+.footnote:target { background: color-mix(in srgb, var(--ours-mark) 18%, transparent); border-radius: 6px; }
+/* the asterisk hangs to the left, so every line of the note starts at the same place */
+.footnote { padding-left: calc(10px + 1em); text-indent: -1em; }
+.footnote .fn-mark { display: inline-block; width: 1em; margin-right: 0; text-indent: 0; }
