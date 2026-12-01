@@ -469,6 +469,33 @@ function stepperState() {
   update();
 })();
 
+// Display formulas (outside the recurrence card, which fits its own): if a formula is wider than its box,
+// scale it down just enough to fit. Re-checked on resize and when a footer opens.
+(function () {
+  const boxes = Array.from(document.querySelectorAll('.formula')).filter((f) => !f.closest('.recur-card'));
+  if (!boxes.length) return;
+  function fit() {
+    boxes.forEach((f) => {
+      f.querySelectorAll('math').forEach((m) => { m.style.fontSize = ''; });
+      const avail = f.clientWidth - parseFloat(getComputedStyle(f).paddingLeft) - parseFloat(getComputedStyle(f).paddingRight);
+      if (avail <= 0) return;
+      f.querySelectorAll('math').forEach((m) => {
+        // the content's real width: a block <math> is as wide as its box, so measure its children
+        let lo = Infinity, hi = -Infinity;
+        Array.from(m.children).forEach((c) => { const r = c.getBoundingClientRect(); if (r.width) { lo = Math.min(lo, r.left); hi = Math.max(hi, r.right); } });
+        const w = hi - lo;
+        if (!(w > 0) || w <= avail) return;
+        const fs = parseFloat(getComputedStyle(m).fontSize);
+        m.style.fontSize = (fs * (avail / w) * 0.98).toFixed(2) + 'px';
+      });
+    });
+  }
+  fit();
+  if (window.ResizeObserver) { const ro = new ResizeObserver(fit); boxes.forEach((f) => ro.observe(f)); }
+  else addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+
 // The four-property chips and the hero's four links: one row when they fit; otherwise a 2x2 grid rather than 3 + 1.
 (function () {
   document.querySelectorAll('.prop-nav, nav.links').forEach((nav) => {

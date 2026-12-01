@@ -2092,3 +2092,8 @@ nav.links.two-by-two > a { white-space: nowrap; }
 }
 .storyline .good, h2 .sec-sub .good { font-weight: 650; } /* "100%": a little lighter */
 h3.results-sub .good { font-weight: 650; }
+/* with Latin Modern the one-line algebra formulas are wider: switch to their stacked versions up to 42rem */
+@media (max-width: 42rem) {
+  .formula math.wide-only { display: none; }
+  .formula math.narrow-only { display: block math; }
+}
