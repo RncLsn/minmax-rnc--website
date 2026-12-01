@@ -2311,3 +2311,4 @@ html.rw-full-open, html.rw-full-open body { overflow: hidden; }
   .alg-pill::after { inset: -13px -6px; }
 }
 @media (pointer: coarse) { .rw-table .rw-val::after { inset: -3px; } } /* table cells sit close together: only a little extra */
+.instant, .instant * { transition: none !important; } /* a panel closed at once (see closeAboveAtOnce) */

@@ -7,6 +7,18 @@ function jumpBy(dy) {
   h.style.scrollBehavior = prev;
 }
 // keep an element where it is on screen while panels above it open or close (else the page jumps)
+// close panels that sit above a tapped row at once, with a single scroll jump in the same frame, so the row
+// does not move on screen (animating them closed while correcting the scroll bounces on iPhones)
+function closeAboveAtOnce(anchor, panels) {
+  const above = panels.filter((x) => x.el && (x.el.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING));
+  if (!above.length) return;
+  const top0 = anchor.getBoundingClientRect().top;
+  above.forEach((x) => { x.el.classList.add('instant'); x.close(); });
+  void document.body.offsetHeight;
+  const d = anchor.getBoundingClientRect().top - top0;
+  if (Math.abs(d) >= 0.5) jumpBy(d);
+  requestAnimationFrame(() => requestAnimationFrame(() => above.forEach((x) => x.el.classList.remove('instant'))));
+}
 function holdInPlace(el, ms) {
   // runs at least ms, then until the layout has been still for 150ms (panels may start or end late), at most 2s
   const top0 = el.getBoundingClientRect().top, t0 = performance.now();
@@ -170,7 +182,7 @@ function stepperState() {
   });
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const DURATION = 300; // ms, as in the CSS transition
-  function set(item, open) {
+  function set(item, open, instant) {
     if (item.open === open) return;
     item.open = open;
     item.row.classList.toggle('open', open);
@@ -183,7 +195,7 @@ function stepperState() {
       clip.classList.remove('moving');
       if (!open) detail.hidden = true;
     };
-    if (reduceMotion.matches) { detail.hidden = !open; clip.style.height = ''; clip.classList.toggle('shut', !open); return; }
+    if (reduceMotion.matches || instant) { detail.hidden = !open; clip.style.height = ''; clip.classList.toggle('shut', !open); return; }
     clip.classList.add('moving');
     if (open) {
       detail.hidden = false;
@@ -205,6 +217,7 @@ function stepperState() {
   }
   items.forEach((item) => item.row.addEventListener('click', () => {
     const open = !item.open;
+    closeAboveAtOnce(item.row, items.filter((o) => o !== item && o.open).map((o) => ({ el: o.detail, close: () => set(o, false, true) })));
     holdInPlace(item.row, DURATION + 150);
     items.forEach((other) => { if (other !== item) set(other, false); });
     set(item, open);
@@ -840,6 +853,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     row.btn.addEventListener('click', () => {
       const open = row.btn.getAttribute('aria-expanded') !== 'true';
       // keep the clicked row where it is on screen while panels above it collapse (else the page jumps)
+      closeAboveAtOnce(row.btn, rows.filter((r) => r !== row && r.btn.getAttribute('aria-expanded') === 'true').map((r) => ({ el: r.panel, close: () => set(r, false) })));
       holdInPlace(row.btn, 500);
       rows.forEach((r) => { if (r !== row) set(r, false); }); // at most one row open at a time
       set(row, open);
@@ -1014,6 +1028,7 @@ document.addEventListener('click', (e) => {
       set(row, false);
       row.btn.addEventListener('click', () => {
         const open = row.btn.getAttribute('aria-expanded') !== 'true';
+        closeAboveAtOnce(row.btn, rows.filter((r) => r !== row && r.btn.getAttribute('aria-expanded') === 'true').map((r) => ({ el: r.panel, close: () => set(r, false) })));
         holdInPlace(row.btn, 600);
         rows.forEach((r) => { if (r !== row) set(r, false); }); // at most one row open at a time
         set(row, open);
