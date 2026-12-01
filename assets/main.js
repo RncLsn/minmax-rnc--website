@@ -598,7 +598,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   // def: the definition shown in the bubble (optional); target: a page element to go to (optional).
   const CONCEPTS = {
     'four-properties': { def: 'Expressivity, efficiency, stability and long-range sensitivity' },
-    'arithmetic-ops': { def: 'The usual addition and multiplication of numbers, + and ×' },
+    'arithmetic-ops': { def: 'The usual addition + and multiplication × of numbers' },
     'openwebtext': { def: 'An open collection of web text, recreating the data GPT-2 was trained on; a standard benchmark for language modelling' },
     'gpt2': { def: 'A Transformer language model by OpenAI (2019); its 124M-parameter version is a standard baseline' },
     'linear-recurrence': { def: 'The update of Linear RNNs: the new state is a matrix times the old state, plus an input term' },
@@ -680,7 +680,15 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   }
   function show(t) {
     current = t;
-    tip.textContent = t.dataset.def;
+    // the definition as text, with operator symbols as small chips (amber for MinMax, grey for the usual ones)
+    tip.textContent = '';
+    t.dataset.def.split(/(⊕|⊗|\+|×|\bmax\b|\bmin\b)/).forEach((part, i) => {
+      if (i % 2 === 0) { if (part) tip.appendChild(document.createTextNode(part)); return; }
+      const chip = document.createElement('span');
+      chip.className = 'tip-op' + (part === '+' || part === '×' ? ' classic' : '');
+      chip.textContent = part;
+      tip.appendChild(chip);
+    });
     tip.classList.toggle('interactive', !!t.dataset.target && lastPointer !== 'mouse');
     if (t.dataset.target && lastPointer !== 'mouse') {
       const a = document.createElement('a');

@@ -2136,3 +2136,9 @@ mpadded.op:not(.op-inline) { padding-inline: 0.15em; margin-inline: 0.07em; }
 .lead .lead-def { display: inline; font-style: italic; }
 .lead .lead-def .alg-pill { font-style: normal; }
 .lead .lead-def .alg-pill { font-style: italic; }
+/* operator symbols inside definition bubbles: small chips, as in the text */
+.term-tip .tip-op { display: inline-block; padding: 0 0.22em; margin-inline: 0.05em; border-radius: 0.28em; line-height: 1.25; font-family: "Latin Modern Math Web", "STIX Two Math", "Cambria Math", math; background: color-mix(in srgb, var(--ours-bar) 26%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ours-bar) 55%, transparent); }
+.term-tip .tip-op.classic { background: color-mix(in srgb, var(--classic-op) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--classic-op) 50%, transparent); }
+/* operators in definition bubbles: a fitted highlight like the tags, not chips */
+.term-tip .tip-op { display: inline; padding: 0 0.06em; margin: 0; border-radius: 0.08em; box-shadow: none; line-height: inherit; background: linear-gradient(transparent 18%, color-mix(in srgb, var(--ours-bar) 32%, transparent) 18%, color-mix(in srgb, var(--ours-bar) 32%, transparent) 96%, transparent 96%); }
+.term-tip .tip-op.classic { box-shadow: none; background: linear-gradient(transparent 18%, color-mix(in srgb, var(--classic-op) 22%, transparent) 18%, color-mix(in srgb, var(--classic-op) 22%, transparent) 96%, transparent 96%); }
