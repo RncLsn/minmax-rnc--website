@@ -120,7 +120,8 @@
       document.documentElement.classList.remove('rw-full-open');
       // back where the reader left: the player at the same height on screen as before
       const back = () => jumpBy(root.getBoundingClientRect().top - returnTop);
-      back(); requestAnimationFrame(back);
+      const n = userScrolls;
+      back(); requestAnimationFrame(() => { if (userScrolls === n) back(); }); // unless the reader scrolls
     }
     setFullLabel(on);
     fitControls();
@@ -430,10 +431,10 @@
       }
       if (d === 2) {
         // R_t as a small 2x2 matrix above the column (row i, column j)
-        const cs = 11, mx = cx(k) - cs, my = cy(VMAX) - 38;
+        const cs = 16, mx = cx(k) - cs, my = cy(VMAX) - 46;
         st.R.forEach((row, i) => row.forEach((v, j) => {
           svgEl('rect', { x: mx + j * cs, y: my + i * cs, width: cs - 1, height: cs - 1, rx: 1.5, class: 'rw-mcell' }, g);
-          const tv = svgEl('text', { x: mx + j * cs + (cs - 1) / 2, y: my + i * cs + 7.6, 'text-anchor': 'middle', class: 'rw-mtext' }, g); tv.textContent = fmt(v);
+          const tv = svgEl('text', { x: mx + j * cs + (cs - 1) / 2, y: my + i * cs + (cs - 1) / 2 + 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'rw-mtext' }, g); tv.textContent = fmt(v);
         }));
       }
       st.s.forEach((sv, e) => {
@@ -441,9 +442,9 @@
         svgEl('rect', { x: xx, y: cy(sv), width: ww, height: floorBot - cy(sv), class: 'rw-floor e' + e, mask: floorMask }, g);
         svgEl('line', { x1: xx, x2: xx + ww, y1: cy(sv), y2: cy(sv), class: 'rw-floorline e' + e }, g);
         if (d === 2) { // vector: the value of s_t[e] in a small cell right above its own floor bar
-          const cs = 11, cxm = xx + ww / 2 - (cs - 1) / 2, sy = cy(sv) - cs - 2;
+          const cs = 16, cxm = xx + ww / 2 - (cs - 1) / 2, sy = cy(sv) - cs - 2;
           svgEl('rect', { x: cxm, y: sy, width: cs - 1, height: cs - 1, rx: 1.5, class: 'rw-scell' }, g);
-          const tv = svgEl('text', { x: cxm + (cs - 1) / 2, y: sy + 7.6, 'text-anchor': 'middle', class: 'rw-stext' }, g); tv.textContent = fmt(sv);
+          const tv = svgEl('text', { x: cxm + (cs - 1) / 2, y: sy + (cs - 1) / 2 + 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'rw-stext' }, g); tv.textContent = fmt(sv);
         }
       });
       if (d === 1) { const tS = svgEl('text', { x: x0 + w + 3, y: cy(st.s[0]) + 4, class: 'rw-lab rw-lab-floor' }, g); tS.textContent = 's'; }
@@ -460,7 +461,7 @@
     for (let e = 0; e < d; e++) {
       const g = svgEl('g', { class: 'rw-dot e' + e }, svg);
       // the state as a block (like the R and s cells), with its current value inside
-      svgEl('rect', { x: -11, y: -8.5, width: 22, height: 17, rx: 3, class: 'rw-xcell' }, g);
+      svgEl('rect', { x: -13, y: -10, width: 26, height: 20, rx: 3.5, class: 'rw-xcell' }, g);
       const tx = svgEl('text', { x: 0, y: 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', class: 'rw-xtext' }, g);
       tx.dataset.entry = e + 1;
       tx.textContent = fmt(xs[t][e]);

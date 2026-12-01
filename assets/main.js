@@ -6,24 +6,61 @@ function jumpBy(dy) {
   window.scrollBy(0, dy);
   h.style.scrollBehavior = prev;
 }
+// the reader's own scrolling (wheel, touch drag, scroll keys, scrollbar) bumps userScrolls; scroll keeping in
+// progress checks it and yields at once. Scroll events cannot tell the reader from jumpBy, so inputs are counted
+let userScrolls = 0;
+(function () {
+  const bump = () => { userScrolls++; };
+  const o = { passive: true, capture: true };
+  addEventListener('wheel', bump, o);
+  // a tap (no movement) is not scrolling: only a drag beyond a few pixels counts
+  let x0 = 0, y0 = 0, moved = true;
+  addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; moved = false; }, o);
+  addEventListener('touchmove', (e) => {
+    if (!moved && Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 6) { moved = true; bump(); }
+  }, o);
+  // the page's scrollbar: a press beside the content (classic bars) or on the root itself (overlay bars)
+  addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && (e.clientX >= document.documentElement.clientWidth || e.target === document.documentElement)) bump();
+  }, o);
+  // scroll keys, unless a control uses them (bubble phase, so defaultPrevented is known)
+  addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey || !/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) return;
+    const t = e.target;
+    if (t.closest && t.closest('input, textarea, select, [contenteditable], [role=slider], [role=listbox], [role=spinbutton]')) return;
+    if (e.key === ' ' && t.closest && t.closest('button, summary, [role=button]')) return;
+    bump();
+  }, { passive: true });
+})();
 // keep an element where it is on screen while panels above it open or close (else the page jumps)
 // close panels that sit above a tapped row at once, with a single scroll jump in the same frame, so the row
 // does not move on screen (animating them closed while correcting the scroll bounces on iPhones)
-function closeAboveAtOnce(anchor, panels) {
+function closeAboveAtOnce(anchor, panels, fade) {
   const above = panels.filter((x) => x.el && (x.el.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING));
-  if (!above.length) return;
-  const top0 = anchor.getBoundingClientRect().top;
-  above.forEach((x) => { x.el.classList.add('instant'); x.close(); });
-  void document.body.offsetHeight;
-  const d = anchor.getBoundingClientRect().top - top0;
-  if (Math.abs(d) >= 0.5) jumpBy(d);
-  requestAnimationFrame(() => requestAnimationFrame(() => above.forEach((x) => x.el.classList.remove('instant'))));
+  if (!above.length) return [];
+  const shut = () => {
+    const top0 = anchor.getBoundingClientRect().top;
+    above.forEach((x) => { x.el.classList.add('instant'); x.close(); x.el.style.opacity = ''; });
+    void document.body.offsetHeight;
+    const d = anchor.getBoundingClientRect().top - top0;
+    if (Math.abs(d) >= 0.5 && userScrolls === n) jumpBy(d); // the reader has taken over: let the page follow them
+    requestAnimationFrame(() => requestAnimationFrame(() => above.forEach((x) => x.el.classList.remove('instant'))));
+  };
+  const n = userScrolls;
+  // optional fade first: the panel above keeps its height while it fades, so nothing moves, then closes in one jump
+  if (fade && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    above.forEach((x) => { x.el.style.transition = `opacity ${fade}ms ease`; x.el.style.opacity = '0'; });
+    setTimeout(() => { above.forEach((x) => { x.el.style.transition = ''; }); shut(); }, fade);
+  } else shut();
+  return above.map((x) => x.el);
 }
 function holdInPlace(el, ms) {
-  // runs at least ms, then until the layout has been still for 150ms (panels may start or end late), at most 2s
-  const top0 = el.getBoundingClientRect().top, t0 = performance.now();
+  // runs at least ms, then until the layout has been still for 150ms (panels may start or end late), at most 2s;
+  // stops at once when the reader scrolls
+  const top0 = el.getBoundingClientRect().top, t0 = performance.now(), n = userScrolls;
   let still = t0;
   const step = () => {
+    if (userScrolls !== n) return;
     const now = performance.now(), d = el.getBoundingClientRect().top - top0;
     if (Math.abs(d) >= 0.5) { jumpBy(d); still = now; }
     if (now - t0 < 2000 && (now - t0 < ms || now - still < 150)) requestAnimationFrame(step);
@@ -297,7 +334,7 @@ function stepperState() {
       if (task.desc) { const d = document.createElement('p'); d.className = 'task-desc'; d.textContent = task.desc; panel.appendChild(d); } // what the task asks
       const bar = (model, v, est) =>
         `<span class="track" aria-hidden="true"><span class="fill${est ? ' est' : ''}" style="width:${Math.min(v / m.max, 1) * 100}%;background-color:${MODELS[model]}"></span>` +
-        (m.ref ? `<span class="refline" style="left:${(m.ref / m.max) * 100}%"></span>` : '') + '</span>';
+        '</span>';
       Object.entries(task[metric]).forEach(([model, v]) => {
         const est = metric === 'thr' && (task.est || []).includes(model);
         const row = document.createElement('div');
@@ -317,8 +354,26 @@ function stepperState() {
       } else panels.appendChild(panel);
     });
     tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.metric === metric)));
-    notes.forEach((n) => { n.hidden = n.dataset.metricNote !== metric; });
+    notes.forEach((n) => { n.hidden = n.dataset.metricNote !== metric; });    current = m;
+    placeRefs();
   }
+  // the reference value (e.g. 1x): one dashed line per panel across all its bars, so the dashes run unbroken
+  let current = null;
+  function placeRefs() {
+    panels.querySelectorAll('.panel').forEach((panel) => {
+      let line = panel.querySelector(':scope > .refline');
+      const tracks = panel.querySelectorAll('.track');
+      if (!current || !current.ref || !tracks.length) { if (line) line.remove(); return; }
+      if (!line) { line = document.createElement('span'); line.className = 'refline'; line.setAttribute('aria-hidden', 'true'); panel.appendChild(line); }
+      const p = panel.getBoundingClientRect(), a = tracks[0].getBoundingClientRect(), z = tracks[tracks.length - 1].getBoundingClientRect();
+      line.style.left = `${a.left + (a.width * current.ref) / current.max - p.left - panel.clientLeft - 1}px`;
+      line.style.top = `${a.top - p.top - panel.clientTop - 3}px`;
+      line.style.height = `${z.bottom - a.top + 6}px`;
+    });
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => placeRefs()).observe(panels);
+  addEventListener('resize', placeRefs);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeRefs);
   tabs.forEach((b) => b.addEventListener('click', () => { draw(b.dataset.metric); urlState.set('metric', b.dataset.metric, 'acc'); }));
   root.querySelector('.tabs').hidden = false;
   draw(urlState.get('metric', ['acc', 'thr'], 'acc'));
@@ -407,7 +462,9 @@ function stepperState() {
       // closing: keep the button where it is on screen (the page scrolls in step with the folding text),
       // so a button below its panel, as in the cards, does not slide away from the pointer
       let y0 = btn.getBoundingClientRect().top, raf = 0;
+      const n = userScrolls; // the reader scrolling takes over
       const hold = () => {
+        if (userScrolls !== n) return;
         const dy = btn.getBoundingClientRect().top - y0;
         if (Math.abs(dy) > 0.5) jumpBy(dy);
         if (anim) raf = requestAnimationFrame(hold);
@@ -416,7 +473,7 @@ function stepperState() {
       anim.onfinish = () => {
         panel.style.overflow = ''; if (!open) panel.hidden = true; anim = null;
         cancelAnimationFrame(raf);
-        if (!open) { const dy = btn.getBoundingClientRect().top - y0; if (Math.abs(dy) > 0.5) jumpBy(dy); }
+        if (!open && userScrolls === n) { const dy = btn.getBoundingClientRect().top - y0; if (Math.abs(dy) > 0.5) jumpBy(dy); }
       };
     }
     btn.hidden = false;
@@ -712,7 +769,8 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     if (!el) return;
     history.pushState(null, '', hash);
     dispatchEvent(new HashChangeEvent('hashchange')); // first: opens a collapsed "See more" holding the target
-    requestAnimationFrame(() => el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
+    const n = userScrolls;
+    requestAnimationFrame(() => userScrolls === n && el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
   }
   function show(t) {
     current = t;
@@ -853,9 +911,9 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     row.btn.addEventListener('click', () => {
       const open = row.btn.getAttribute('aria-expanded') !== 'true';
       // keep the clicked row where it is on screen while panels above it collapse (else the page jumps)
-      closeAboveAtOnce(row.btn, rows.filter((r) => r !== row && r.btn.getAttribute('aria-expanded') === 'true').map((r) => ({ el: r.panel, close: () => set(r, false) })));
+      const fading = closeAboveAtOnce(row.btn, rows.filter((r) => r !== row && r.btn.getAttribute('aria-expanded') === 'true').map((r) => ({ el: r.panel, close: () => set(r, false) })), 150);
       holdInPlace(row.btn, 500);
-      rows.forEach((r) => { if (r !== row) set(r, false); }); // at most one row open at a time
+      rows.forEach((r) => { if (r !== row && !fading.includes(r.panel)) set(r, false); }); // at most one row open at a time
       set(row, open);
       fit();
     });
@@ -1028,9 +1086,9 @@ document.addEventListener('click', (e) => {
       set(row, false);
       row.btn.addEventListener('click', () => {
         const open = row.btn.getAttribute('aria-expanded') !== 'true';
-        closeAboveAtOnce(row.btn, rows.filter((r) => r !== row && r.btn.getAttribute('aria-expanded') === 'true').map((r) => ({ el: r.panel, close: () => set(r, false) })));
+        const fading = closeAboveAtOnce(row.btn, rows.filter((r) => r !== row && r.btn.getAttribute('aria-expanded') === 'true').map((r) => ({ el: r.panel, close: () => set(r, false) })), 150);
         holdInPlace(row.btn, 600);
-        rows.forEach((r) => { if (r !== row) set(r, false); }); // at most one row open at a time
+        rows.forEach((r) => { if (r !== row && !fading.includes(r.panel)) set(r, false); }); // at most one row open at a time
         set(row, open);
       });
     });
@@ -1047,4 +1105,27 @@ document.addEventListener('click', (e) => {
     if (btn.getAttribute('aria-expanded') !== 'true') btn.click();
     btn.focus({ preventScroll: true });
   });
+})();
+
+// Recurrence card: its title strip sticks under the section bar (style.css). The offsets are measured, not
+// assumed: the bar's height, and on narrow screens the title row that slides up under it, leaving the switches.
+(function () {
+  const card = document.querySelector('.recur-card');
+  const strip = card && card.querySelector('.recur-titlebar');
+  const ctl = strip && strip.querySelector('.recur-controls-head');
+  if (!ctl) return;
+  function sync() {
+    const bar = document.querySelector('.stickybar');
+    const barH = bar ? bar.offsetHeight : 0;
+    const title = strip.querySelector('.recur-title');
+    const wrapped = title && ctl.offsetTop >= title.offsetTop + title.offsetHeight - 2; // the switches on a row of their own, below the title
+    const hide = wrapped ? Math.max(0, ctl.offsetTop - 6) : 0;
+    card.style.setProperty('--rc-bar', barH + 'px');
+    card.style.setProperty('--rc-hide', hide + 'px');
+    card.style.setProperty('--rc-vis', (strip.offsetHeight - hide) + 'px');
+  }
+  sync();
+  if (window.ResizeObserver) { const ro = new ResizeObserver(sync); ro.observe(strip); const bar = document.querySelector('.stickybar'); if (bar) ro.observe(bar); }
+  addEventListener('resize', sync);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
 })();

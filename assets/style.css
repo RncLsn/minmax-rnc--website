@@ -2366,3 +2366,60 @@ mover.pd + mpadded.op { margin-left: 0.06em; } /* a pseudo-derivative followed b
 /* the parameter-to-loss bound: about 17em wide, shrunk to the box on phones */
 .formula.loss-eq { container-type: inline-size; }
 .formula.loss-eq > math { font-size: min(1em, calc(100cqi / 18)); }
+.results-intro .len { font-weight: 580; } /* a lighter bold */
+/* ===== Recurrence card: the title strip stays in view while the card is read =====
+   Sticky inside the card (its containing block), so it lets go before the card's bottom edge.
+   It sits just under the slim section bar (.stickybar: 42.19px up to 52rem, 43.78px above).
+   Up to 42rem the strip is two or three rows (title, then the switches): only the switches stay,
+   the title row slides up under the section bar (negative top). The layouts are pinned by width
+   (title on its own row up to 42rem, the two switches stacked up to 29.5rem) so the visible height
+   is known, and the player's own sticky controls stack right under the strip.
+   Short viewports (landscape phones, < 30rem tall): nothing sticks except the player's controls, as before. */
+.recur-card { --rc-bar: 2.625rem; --rc-hide: 0rem; --rc-vis: 3.175rem; }
+@media (min-width: 52.01rem) { .recur-card { --rc-bar: 2.72rem; } }
+@media (max-width: 42rem) {
+  .recur-titlebar > .recur-title { flex: 0 0 100%; }
+  .recur-card { --rc-hide: 2.665rem; --rc-vis: 2.475rem; } /* 0.7rem padding + 1.365rem title + 0.6rem gap */
+}
+@media (max-width: 29.5rem) {
+  .recur-titlebar > .recur-controls.recur-controls-head { flex-direction: column; align-items: center; }
+  .recur-card { --rc-vis: 4.69rem; }
+}
+@media (min-height: 30.01rem) {
+  html.js .recur-titlebar { position: sticky; top: calc(var(--rc-bar) - var(--rc-hide)); z-index: 16; }
+  html.js .recur-card .rw-controls { top: calc(var(--rc-bar) + var(--rc-vis) - 1px); } /* tucked under the strip's bottom line */
+}
+/* while stuck (where scroll-state queries exist, e.g. Chrome 133+): square top corners and a soft shadow below;
+   elsewhere the strip simply sticks with its rounded corners */
+@supports (container-type: scroll-state) {
+  @media (min-height: 30.01rem) {
+    html.js .recur-titlebar { container-type: scroll-state; }
+    html.js .recur-titlebar::before, html.js .recur-titlebar::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s ease; }
+    html.js .recur-titlebar::before { top: 0; height: 10px; z-index: -1; background: inherit; } /* fills the rounded corners */
+    html.js .recur-titlebar::after { top: 100%; height: 8px; background: linear-gradient(rgba(0, 0, 0, 0.1), transparent); }
+    @container scroll-state(stuck: top) {
+      html.js .recur-titlebar::before, html.js .recur-titlebar::after { opacity: 1; }
+    }
+  }
+}
+/* throughput charts: the reference line is one element per panel, spanning all its bars (main.js) */
+.panel { position: relative; }
+.panel > .refline { position: absolute; width: 0; border-left: 2px dashed var(--ink); opacity: 0.55; pointer-events: none; z-index: 1; }
+/* ===== Player chips: sizes checked across views (phones, landscape full window, desktop) ===== */
+.rw-vec-eq { justify-content: safe center; } /* a too-wide equation is never cut on the left, where it cannot be scrolled to */
+@media (max-width: 26rem) { .rw-vec-eq { font-size: clamp(14px, 4.5vw, 1em); } } /* narrow phones: the vector equation shrinks to fit */
+.rw-arg { line-height: 1.15; padding: 0.1em 0.22em; } /* chips hug their digit: even air above, below and at the sides */
+@media (orientation: landscape) and (max-height: 32rem) { .rw-full .rw-stage .rw-eqs { font-size: 1.1em; } } /* landscape full window: the equation as large as the text around it */
+.rw-picked, .rw-stage.p3 .rw-maxwin { font-weight: 400; } /* the coloured border marks the picked value; equal widths for all chips */
+.rw-mtext, .rw-stext { font-size: 12px; } /* chart cells (16 units) legible on phones (about 10px there) */
+.rw-xtext { font-size: 13px; }
+/* the explicit vector equation (max of mins, about 19.6em wide) shrinks to the stage where it would not fit */
+.rw-stage { container-type: inline-size; }
+:root:has(.recur-card .notation-tabs [data-notation="minmax"][aria-pressed="true"]) .rw-vec-eq { font-size: min(1em, 100cqi / 19.8); }
+@media (max-width: 26rem) { :root:has(.recur-card .notation-tabs [data-notation="minmax"][aria-pressed="true"]) .rw-vec-eq { font-size: min(clamp(14px, 4.5vw, 1em), 100cqi / 19.8); } }
+/* diagram caption: the words before the switch never wrap; the words after it may */
+@media (min-width: 30.01rem) {
+  html.js .rnc-diagram figcaption.dg-head .dg-title .dg-cap-sent { grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); }
+  html.js .rnc-diagram .dg-title .dg-cap-lead { white-space: nowrap; }
+}
+.rw-dot text.rw-xtext { font-size: 13px; font-family: "Latin Modern Math Web", "STIX Two Math", serif; } /* the state value in its box, as large as the other chart chips */
