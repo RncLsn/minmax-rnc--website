@@ -2171,3 +2171,99 @@ mi.fn-reset, mi.fn-set { text-transform: math-auto; }
 .formula math.narrow-only mtr:last-child > mtd { padding-bottom: 0; }
 @media (max-width: 42rem) { .formula.formula-sm:has(math.narrow-only) { padding-top: 0.3rem; padding-bottom: 0.42rem; } } /* stacked: even space above and below */
 mo.paren-up { font-size: 1.22em; } /* explicit vector forms: parentheses a little larger, beside the big max / sum */
+/* MinMax recurrence player in full window: an overlay over the page, scrolling on its own */
+.rw-full { position: fixed; inset: 0; z-index: 300; overflow-y: auto; overscroll-behavior: contain; background: var(--card); }
+.rw-full-inner { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem 2.5rem; }
+html.rw-full-open, html.rw-full-open body { overflow: hidden; }
+.rw-full .rw-controls { top: 0; margin-left: -1.5rem; margin-right: -1.5rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+.rw-full .recur-widget { padding-top: 0; }
+.rw-controls .rw-full-btn { margin-left: auto; }
+.rw-full-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--ours-mark) 22%, var(--card)); }
+@media (max-width: 44rem) { .rw-full-inner { padding: 0 0.9rem 2rem; } .rw-full .rw-controls { margin-left: -0.9rem; margin-right: -0.9rem; padding-left: 0.9rem; padding-right: 0.9rem; } }
+/* full window on phones: upright, a hint to turn sideways; sideways (short landscape), stage and chart side by side */
+.rw-rotate-hint { display: none; }
+@media (max-width: 44rem) and (orientation: portrait) {
+  .rw-full .rw-rotate-hint { display: flex; align-items: center; gap: 0.5rem; margin: 0.6rem 0 0.2rem; padding: 0.5rem 0.7rem; border-radius: 8px; background: color-mix(in srgb, var(--ours-mark) 16%, var(--card)); font-size: 0.84rem; line-height: 1.35; color: var(--ink); }
+  .rw-full .rw-rotate-hint svg { flex: none; width: 1.3rem; height: 1.3rem; color: var(--link-accent); }
+}
+@media (orientation: landscape) and (max-height: 32rem) {
+  .rw-full-inner { max-width: none; padding: 0 1rem 1.5rem; }
+  .rw-full .recur-widget { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); column-gap: 0.9rem; align-items: start; }
+  .rw-full .recur-widget > .rw-controls { grid-column: 1 / -1; margin-left: -1rem; margin-right: -1rem; padding: 0.4rem 1rem; margin-bottom: 0.6rem; }
+  .rw-full .recur-widget > .rw-controls .rw-hint { display: none; }
+  .rw-full .recur-widget > .rw-stage { grid-column: 1; margin-bottom: 0; }
+  .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { grid-column: 2; margin: 0; }
+  .rw-full .recur-widget > .rw-fig:has(.rw-table-wrap) { grid-column: 1 / -1; margin-top: 0.8rem; }
+  .rw-full .rw-stage .rw-stage-legend, .rw-full .rw-chart-legend, .rw-full .rw-fig:not(:has(.rw-table-wrap)) .rw-fig-head p { display: none; }
+  .rw-full .rw-fig:not(:has(.rw-table-wrap)) { padding: 0.6rem 0.7rem; }
+}
+/* sideways full window: the update card as tall as the chart card, its content centred */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .rw-full .recur-widget { align-items: stretch; }
+  .rw-full .recur-widget > .rw-controls, .rw-full .recur-widget > .rw-fig:has(.rw-table-wrap) { align-self: start; }
+  .rw-full .recur-widget > .rw-stage { display: flex; flex-direction: column; justify-content: center; }
+  .rw-full .recur-widget > .rw-stage .rw-stage-head { position: absolute; top: 0.7rem; left: 0.9rem; }
+  .rw-full .recur-widget > .rw-stage { position: relative; padding-top: 2.4rem; }
+}
+/* sideways full window: the values table under the update, in the left column; the chart beside both */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .rw-full .recur-widget { grid-template-rows: auto auto 1fr; row-gap: 0.6rem; }
+  .rw-full .recur-widget > .rw-stage { grid-column: 1; grid-row: 2; }
+  .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { grid-column: 2; grid-row: 2 / span 2; }
+  .rw-full .recur-widget > .rw-fig:has(.rw-table-wrap) { grid-column: 1; grid-row: 3; margin: 0; padding: 0.55rem 0.6rem; align-self: stretch; }
+  .rw-full .rw-fig:has(.rw-table-wrap) .rw-fig-head p { display: none; }
+  .rw-full .rw-fig:has(.rw-table-wrap) .rw-fig-head h4 { margin-bottom: 0.3rem; }
+}
+/* sideways full window: compact enough for a phone's height (no card titles, tighter table) */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .rw-full .recur-widget > .rw-stage .rw-stage-head, .rw-full .recur-widget > .rw-fig .rw-fig-head { display: none; }
+  .rw-full .recur-widget > .rw-stage { padding: 0.5rem 0.6rem; }
+  .rw-full .recur-widget { row-gap: 0.5rem; }
+  .rw-full .recur-widget > .rw-controls { margin-bottom: 0.4rem; }
+  .rw-full .rw-table .rw-val { min-height: 1.6em; padding: 0.05rem 0.25rem; }
+  .rw-full .rw-table th, .rw-full .rw-table td { padding-top: 0.1rem; padding-bottom: 0.1rem; }
+  .rw-full .recur-widget > .rw-fig:has(.rw-table-wrap) { padding: 0.35rem 0.5rem; }
+  .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { padding: 0.4rem 0.5rem; }
+}
+/* sideways full window on smaller phones: slimmer controls, smaller table, columns split evenly */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .rw-full .recur-widget > .rw-controls .rw-btn { padding: 0.22rem 0.6rem; font-size: 0.82rem; }
+  .rw-full .rw-table { font-size: 0.86em; }
+  .rw-full .rw-table .rw-val { min-width: 1.9em; }
+  .rw-full .recur-widget > .rw-stage { font-size: 0.95em; }
+}
+@media (orientation: landscape) and (max-height: 32rem) and (max-width: 52rem) {
+  .rw-full .recur-widget { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 0.7rem; }
+  .rw-full-inner { padding: 0 0.7rem 1rem; }
+  .rw-full .recur-widget > .rw-controls { margin-left: -0.7rem; margin-right: -0.7rem; padding-left: 0.7rem; padding-right: 0.7rem; }
+  .rw-full .rw-table { font-size: 0.8em; }
+}
+@media (orientation: landscape) and (max-height: 32rem) { .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { display: flex; flex-direction: column; justify-content: center; } } /* the chart centred in its tall card */
+.rw-full .rw-chart { display: flex; justify-content: center; } /* the chart centred across its card */
+.rw-full .rw-chart > svg { margin-inline: auto; }
+/* sideways full window: balance the columns, a smaller left side and a wider chart, so text reads at similar sizes */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .rw-full .recur-widget { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .rw-full .recur-widget > .rw-stage, .rw-full .recur-widget > .rw-fig:has(.rw-table-wrap) { font-size: 0.8rem; }
+  .rw-full .rw-table { font-size: 1em; }
+}
+@media (orientation: landscape) and (max-height: 32rem) { .rw-full .rw-table .rw-val { font-size: 0.85rem; min-width: 1.9em; min-height: 1.7em; } }
+@media (orientation: landscape) and (max-height: 32rem) {
+  .rw-full .rw-table thead th { font-size: 0.72rem; }
+  .rw-full .rw-table th, .rw-full .rw-table td { padding-left: 0.18rem; padding-right: 0.18rem; }
+  .rw-full .rw-table tbody th { padding-right: 0.3rem; }
+  .rw-full .rw-table .rw-val { min-width: 1.7em; padding-inline: 0.15rem; }
+}
+@media (orientation: landscape) and (max-height: 32rem) { .rw-full .recur-widget > .rw-fig:has(.rw-table-wrap) { display: flex; flex-direction: column; justify-content: center; } } /* the table centred in its stretched card */
+/* sideways full window: the left cards fit their content and sit centred, as a group, against the chart */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .rw-full .recur-widget { grid-template-rows: auto 1fr auto auto 1fr; row-gap: 0; }
+  .rw-full .recur-widget > .rw-controls { margin-bottom: 0.6rem; }
+  .rw-full .recur-widget > .rw-stage { grid-row: 3; align-self: start; height: auto; margin: 0 0 0.5rem; }
+  .rw-full .recur-widget > .rw-fig:has(.rw-table-wrap) { grid-row: 4; align-self: start; height: auto; }
+  .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { grid-row: 2 / span 4; }
+}
+@media (orientation: landscape) and (max-height: 32rem) { .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { border-color: transparent; box-shadow: none; } } /* sideways full window: the chart without a box */
+/* a little more room above the step number inside the column highlight */
+.rw-table thead th { padding-top: 0.45rem; }
+@media (orientation: landscape) and (max-height: 32rem) { .rw-full .rw-table thead th { padding-top: 0.3rem; } }

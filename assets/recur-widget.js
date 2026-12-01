@@ -58,7 +58,7 @@
     backsub: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 4v8l-5-4z" fill="currentColor"/></svg>',
     restart: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 2.3v3.4h3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
-  const label = (icon, text) => `${ICON[icon]}<span>${text}</span>`;
+  const label = (icon, text) => `${ICON[icon] || ''}<span>${text}</span>`;
   const bBack = el('button', 'rw-btn rw-icon', ICON.back);
   bBack.setAttribute('aria-label', 'Back one step'); bBack.title = 'Back one step';
   const bBackSub = el('button', 'rw-btn rw-icon', ICON.backsub);
@@ -72,6 +72,60 @@
   const pairStep = el('span', 'rw-pair'); pairStep.append(bBack, bStep);
   const pairSub = el('span', 'rw-pair'); pairSub.append(bBackSub, bSub);
   ctrl.append(pairStep, pairSub, bPlay, bReset);
+  // full window: the whole player in an overlay that fills the browser window (Esc or the button to leave)
+  const ICON_FULL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_EXIT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const bFull = el('button', 'rw-btn rw-full-btn');
+  bFull.type = 'button';
+  ctrl.appendChild(bFull);
+  let overlay = null, placeholder = null;
+  function fitChartFrame() {
+    const svg = chart.querySelector('svg');
+    if (!svg) return;
+    if (!svg.dataset.vb) svg.dataset.vb = svg.getAttribute('viewBox') || '';
+    if (!root.closest('.rw-full')) { if (svg.dataset.vb) svg.setAttribute('viewBox', svg.dataset.vb); return; }
+    const b = svg.getBBox();
+    const m = 6;
+    svg.setAttribute('viewBox', `${(b.x - m).toFixed(1)} ${(b.y - m).toFixed(1)} ${(b.width + 2 * m).toFixed(1)} ${(b.height + 2 * m).toFixed(1)}`);
+  }
+  function setFullLabel(on) {
+    bFull.innerHTML = (on ? ICON_EXIT : ICON_FULL) + `<span>${on ? 'Exit full window' : 'Full window'}</span>`;
+    bFull.setAttribute('aria-label', on ? 'Exit full window' : 'Full window');
+    bFull.title = on ? 'Exit full window (Esc)' : 'Full window';
+    bFull.setAttribute('aria-pressed', String(on));
+  }
+  function fullWindow(on) {
+    if (on === !!overlay) return;
+    if (on) {
+      placeholder = document.createComment('recur-widget');
+      root.parentNode.insertBefore(placeholder, root);
+      overlay = el('div', 'rw-full');
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'MinMax recurrence, step by step');
+      const inner = el('div', 'rw-full-inner');
+      // phones held upright: a hint to turn sideways, where stage and chart sit side by side
+      const tip = el('p', 'rw-rotate-hint', '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M14 9.5a5 5 0 0 1-4 4.4M12.6 14.6 10 13.9l.9-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Turn your phone sideways to see the update and the chart side by side.</span>');
+      inner.appendChild(tip);
+      inner.appendChild(root);
+      overlay.appendChild(inner);
+      document.body.appendChild(overlay);
+      document.documentElement.classList.add('rw-full-open');
+    } else {
+      placeholder.parentNode.insertBefore(root, placeholder);
+      placeholder.remove();
+      overlay.remove();
+      overlay = placeholder = null;
+      document.documentElement.classList.remove('rw-full-open');
+    }
+    setFullLabel(on);
+    fitChartFrame();
+    dispatchEvent(new Event('resize')); // re-place the table band at the new size
+    bFull.focus({ preventScroll: true });
+  }
+  setFullLabel(false);
+  bFull.addEventListener('click', () => fullWindow(!overlay));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay && !padFor) fullWindow(false); });
   const hint = el('span', 'rw-hint', 'Change any value in the table <button type="button" class="rw-totable" aria-label="Scroll to the table">below<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9M4 8.5 8 12.5 12 8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>, then step through the run.');
   ctrl.appendChild(hint);
   const stage = el('div', 'rw-stage');
@@ -309,7 +363,7 @@
     const T = data.steps.length, xs = states();
     const W = PADL + T * CW + PADR;
     chart.innerHTML = '';
-    const svg = svgEl('svg', { viewBox: `0 -8 ${W} ${PADT + H + 62}`, class: 'rw-svg' }, chart);
+    const svg = svgEl('svg', { viewBox: `0 -26 ${W} ${PADT + H + 62}`, class: 'rw-svg' }, chart);
     // grid
     [0, 3, 6, 9].forEach((v) => {
       svgEl('line', { x1: PADL - 6, x2: W - PADR + 6, y1: cy(v), y2: cy(v), class: 'rw-grid' }, svg);
@@ -327,8 +381,10 @@
     [0, 3, 6, 9].forEach((v) => svgEl('line', { x1: ax0 - 4, x2: ax0, y1: cy(v), y2: cy(v), class: 'rw-tick' }, svg));
     for (let k = 0; k <= T; k++) svgEl('line', { x1: cx(k), x2: cx(k), y1: ay0, y2: ay0 + 4, class: 'rw-tick' }, svg);
     // axis names
-    const xt = svgEl('text', { x: (cx(0) + cx(T)) / 2, y: PADT + H + 47, class: 'rw-axis-title', 'text-anchor': 'middle' }, svg); xt.textContent = 'Step';
-    const yt = svgEl('text', { x: 0, y: 0, class: 'rw-axis-title', 'text-anchor': 'middle', transform: `translate(10 ${PADT + H / 2}) rotate(-90)` }, svg); yt.textContent = 'Value';
+    // axis titles at the arrow tips: Value above the vertical tip, Step below the horizontal one
+    const axX0 = PADL - 16, axY0 = cy(0) + 10;
+    const xt = svgEl('text', { x: cx(T) + CW * 0.62, y: axY0 + 18, class: 'rw-axis-title', 'text-anchor': 'middle' }, svg); xt.textContent = 'Step'; // centred below the horizontal arrowhead
+    const yt = svgEl('text', { x: axX0, y: cy(VMAX) - 28, class: 'rw-axis-title', 'text-anchor': 'middle' }, svg); yt.textContent = 'Value'; // centred above the vertical arrowhead
     // caps and floors of every step (faint for future steps)
     data.steps.forEach((st, i) => {
       const k = i + 1, g = svgEl('g', { class: 'rw-col' + (k <= t ? ' done' : k === t + 1 ? ' current' : ''), 'data-k': k }, svg);
@@ -399,6 +455,7 @@
         + item('<span class="rw-legend-mat"><i></i><i></i><i></i><i></i></span>', `${R()} reset matrix, above each step`)
         + item('<span class="rw-legend-bar floor"></span>', `${S()} set vector: entry 1 left, entry 2 right`);
     chart.appendChild(ch);
+    if (typeof fitChartFrame === 'function') fitChartFrame(); // full window: frame the drawing tightly
   }
   function setDotValue(g, v) { g.querySelector('text').textContent = fmt(v); }
 
@@ -608,8 +665,11 @@
   bStep.addEventListener('click', async () => { if (t >= data.steps.length) { reset(); return; } await step(); if (t >= data.steps.length) stageIdleSoon(); });
   bPlay.addEventListener('click', play);
   hint.querySelector('.rw-totable').addEventListener('click', () => {
-    const target = figTable.getBoundingClientRect().top + scrollY - (ctrl.getBoundingClientRect().bottom + 12);
-    scrollTo({ top: target, behavior: reduce() ? 'auto' : 'smooth' });
+    const box = root.closest('.rw-full'); // in full window the overlay scrolls, not the page
+    const scroller = box || document.scrollingElement;
+    const base = box ? box.getBoundingClientRect().top : 0;
+    const target = figTable.getBoundingClientRect().top - base + scroller.scrollTop - (ctrl.getBoundingClientRect().bottom - base + 12);
+    scroller.scrollTo({ top: target, behavior: reduce() ? 'auto' : 'smooth' });
   });
   bBack.addEventListener('click', backStep);
   bBackSub.addEventListener('click', backSub);
