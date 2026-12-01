@@ -32,41 +32,6 @@ let userScrolls = 0;
     bump();
   }, { passive: true });
 })();
-// keep an element where it is on screen while panels above it open or close (else the page jumps)
-// close panels that sit above a tapped row at once, with a single scroll jump in the same frame, so the row
-// does not move on screen (animating them closed while correcting the scroll bounces on iPhones)
-function closeAboveAtOnce(anchor, panels, fade) {
-  const above = panels.filter((x) => x.el && (x.el.compareDocumentPosition(anchor) & Node.DOCUMENT_POSITION_FOLLOWING));
-  if (!above.length) return [];
-  const shut = () => {
-    const top0 = anchor.getBoundingClientRect().top;
-    above.forEach((x) => { x.el.classList.add('instant'); x.close(); x.el.style.opacity = ''; });
-    void document.body.offsetHeight;
-    const d = anchor.getBoundingClientRect().top - top0;
-    if (Math.abs(d) >= 0.5 && userScrolls === n) jumpBy(d); // the reader has taken over: let the page follow them
-    requestAnimationFrame(() => requestAnimationFrame(() => above.forEach((x) => x.el.classList.remove('instant'))));
-  };
-  const n = userScrolls;
-  // optional fade first: the panel above keeps its height while it fades, so nothing moves, then closes in one jump
-  if (fade && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    above.forEach((x) => { x.el.style.transition = `opacity ${fade}ms ease`; x.el.style.opacity = '0'; });
-    setTimeout(() => { above.forEach((x) => { x.el.style.transition = ''; }); shut(); }, fade);
-  } else shut();
-  return above.map((x) => x.el);
-}
-function holdInPlace(el, ms) {
-  // runs at least ms, then until the layout has been still for 150ms (panels may start or end late), at most 2s;
-  // stops at once when the reader scrolls
-  const top0 = el.getBoundingClientRect().top, t0 = performance.now(), n = userScrolls;
-  let still = t0;
-  const step = () => {
-    if (userScrolls !== n) return;
-    const now = performance.now(), d = el.getBoundingClientRect().top - top0;
-    if (Math.abs(d) >= 0.5) { jumpBy(d); still = now; }
-    if (now - t0 < 2000 && (now - t0 < ms || now - still < 150)) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
 // minmaxrnc.org: worked-example stepper, results charts, BibTeX copy.
 // The page reads fine without this script; it only adds interaction.
 document.documentElement.classList.add('js');
@@ -152,7 +117,6 @@ function stepperState() {
     }));
     const key = state.layers + '-' + state.neurons;
     views.forEach((v) => { v.hidden = v.dataset.dg !== key; });
-    // both phrasings share one slot sized to the longer, so the centred line (and the switch) never shifts
     if (cap) cap.querySelectorAll('[data-cap]').forEach((c) => c.classList.toggle('dg-cap-off', c.dataset.cap !== state.layers));
     if (more2) more2.hidden = state.layers !== '2';
   }
@@ -177,7 +141,7 @@ function stepperState() {
 
 // (the two-entry neuron's "Try it" lives in tryit2d.js)
 
-// ---------- comparison table: expandable rows, at most one open ----------
+// ---------- comparison table: expandable rows, each opens and closes on its own ----------
 (function () {
   const rows = Array.from(document.querySelectorAll('table.compare tbody tr'))
     .filter((r) => r.nextElementSibling && r.nextElementSibling.classList.contains('detail'));
@@ -253,11 +217,7 @@ function stepperState() {
     setTimeout(() => { clip.removeEventListener('transitionend', end); done(); }, DURATION + 80);
   }
   items.forEach((item) => item.row.addEventListener('click', () => {
-    const open = !item.open;
-    closeAboveAtOnce(item.row, items.filter((o) => o !== item && o.open).map((o) => ({ el: o.detail, close: () => set(o, false, true) })));
-    holdInPlace(item.row, DURATION + 150);
-    items.forEach((other) => { if (other !== item) set(other, false); });
-    set(item, open);
+    set(item, !item.open); // rows are independent: only the rows below the clicked one move
   }));
 
 })();
@@ -532,6 +492,10 @@ function stepperState() {
   }).filter((it) => it.section);
   bar.appendChild(ol);
   document.body.appendChild(bar);
+  // its measured height, for everything that sticks right under it (--bar-h; style.css falls back to rem values)
+  const barH = () => document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px');
+  barH();
+  if (window.ResizeObserver) new ResizeObserver(barH).observe(bar);
 
   let shown = false;
   function update() {
@@ -598,7 +562,8 @@ function stepperState() {
       nav.classList.toggle('two-by-two', new Set(tops).size > 1);
     }
     check();
-    if (window.ResizeObserver) new ResizeObserver(check).observe(nav);
+    // watch the container too: a 2 x 2 grid is only as wide as its chips, so it would not notice the room growing back
+    if (window.ResizeObserver) { const ro = new ResizeObserver(check); ro.observe(nav); if (nav.parentElement) ro.observe(nav.parentElement); }
     else addEventListener('resize', check);
     let wasStuck = nav.classList.contains('stuck'); // re-check only when the stuck state changes (not on our own class toggles)
     new MutationObserver(() => { const st = nav.classList.contains('stuck'); if (st !== wasStuck) { wasStuck = st; check(); } }).observe(nav, { attributes: true, attributeFilter: ['class'] });
@@ -910,11 +875,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     set(row, false);
     row.btn.addEventListener('click', () => {
       const open = row.btn.getAttribute('aria-expanded') !== 'true';
-      // keep the clicked row where it is on screen while panels above it collapse (else the page jumps)
-      const fading = closeAboveAtOnce(row.btn, rows.filter((r) => r !== row && r.btn.getAttribute('aria-expanded') === 'true').map((r) => ({ el: r.panel, close: () => set(r, false) })), 150);
-      holdInPlace(row.btn, 500);
-      rows.forEach((r) => { if (r !== row && !fading.includes(r.panel)) set(r, false); }); // at most one row open at a time
-      set(row, open);
+      set(row, open); // rows are independent: only content below the clicked row moves, so nothing needs holding
       fit();
     });
   });
@@ -922,7 +883,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   const fromHash = () => {
     const el = location.hash && document.getElementById(location.hash.slice(1));
     const row = el && rows.find((r) => r.panel.contains(el));
-    if (row) { rows.forEach((r) => set(r, r === row)); fit(); }
+    if (row) { set(row, true); fit(); }
   };
   addEventListener('hashchange', fromHash);
   fromHash();
@@ -1086,10 +1047,7 @@ document.addEventListener('click', (e) => {
       set(row, false);
       row.btn.addEventListener('click', () => {
         const open = row.btn.getAttribute('aria-expanded') !== 'true';
-        const fading = closeAboveAtOnce(row.btn, rows.filter((r) => r !== row && r.btn.getAttribute('aria-expanded') === 'true').map((r) => ({ el: r.panel, close: () => set(r, false) })), 150);
-        holdInPlace(row.btn, 600);
-        rows.forEach((r) => { if (r !== row && !fading.includes(r.panel)) set(r, false); }); // at most one row open at a time
-        set(row, open);
+        set(row, open); // rows are independent: only content below the clicked row moves
       });
     });
   });
@@ -1119,7 +1077,8 @@ document.addEventListener('click', (e) => {
     const barH = bar ? bar.offsetHeight : 0;
     const title = strip.querySelector('.recur-title');
     const wrapped = title && ctl.offsetTop >= title.offsetTop + title.offsetHeight - 2; // the switches on a row of their own, below the title
-    const hide = wrapped ? Math.max(0, ctl.offsetTop - 6) : 0;
+    const below = strip.clientHeight - ctl.offsetTop - ctl.offsetHeight; // the strip's padding under the switches
+    const hide = wrapped ? Math.max(0, ctl.offsetTop - Math.max(8, below)) : 0; // same room above them, clear of the bar
     card.style.setProperty('--rc-bar', barH + 'px');
     card.style.setProperty('--rc-hide', hide + 'px');
     card.style.setProperty('--rc-vis', (strip.offsetHeight - hide) + 'px');

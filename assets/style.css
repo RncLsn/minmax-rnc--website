@@ -113,6 +113,9 @@ h1 {
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
+/* the six keywords never fit one row: "Guaranteed Stability" always starts the second (an empty full-width item,
+   its negative margin cancelling the extra row gap) */
+.keywords .kw-break { flex-basis: 100%; height: 0; margin-top: -0.5rem; }
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -1862,7 +1865,7 @@ html:not(.js) .rnc-diagram .dg-title .dg-cap-text > [data-cap="2"] { display: no
 .recur-card .recur-foot .recur-collapse.open .recur-collapse-inner { padding-top: 0.5rem; }
 .recur-card .recur-foot:last-child .compare-toggle[aria-expanded="false"] { border-radius: 0 0 10px 10px; }
 .recur-card .recur-foot:not(:last-child) .compare-toggle { border-radius: 0; }
-.recur-card, .rnc-diagram { overflow-anchor: none; } /* scroll is held by JS when footer rows switch */
+html { overflow-anchor: none; } /* panels open below their toggles; Safari's scroll anchoring otherwise scrolls the page by the opening panel's height */
 /* MinMax algebra: a technical box under the section 3 lead, opened by the lead's inline "See more" */
 .tech-algebra.more-body { margin: 0.4rem 0 1.6rem; padding: 0.8rem 1.1rem 0.9rem; border-left: 3px solid var(--ours-mark); }
 .tech-algebra .technical-label { margin-bottom: 0.5rem; }
@@ -2423,3 +2426,22 @@ mover.pd + mpadded.op { margin-left: 0.06em; } /* a pseudo-derivative followed b
   html.js .rnc-diagram .dg-title .dg-cap-lead { white-space: nowrap; }
 }
 .rw-dot text.rw-xtext { font-size: 13px; font-family: "Latin Modern Math Web", "STIX Two Math", serif; } /* the state value in its box, as large as the other chart chips */
+/* things that stick under the section bar use its measured height (--bar-h, main.js), tucked 1px under it so no page shows between */
+.prop-nav { top: calc(var(--bar-h, 2.75rem) - 1px); }
+.rw-controls { top: calc(var(--bar-h, 2.6rem) - 1px); }
+/* diagram caption: "Diagram" on its own line above; the sentence centred, wrapping as centred lines where it does not fit.
+*/
+.rnc-diagram .dg-title .dg-cap-label { display: block; }
+html.js .rnc-diagram figcaption.dg-head .dg-title .dg-cap-sent { display: inline; }
+html.js .rnc-diagram .dg-title .dg-cap-lead { white-space: normal; text-align: center; }
+.rnc-diagram .dg-title .dg-cap-text { display: inline-grid; text-align: left; }
+.rnc-diagram .dg-title .dg-cap-text > [data-cap] { display: inline; grid-area: 1 / 1; }
+.rnc-diagram .dg-title .dg-cap-text > .dg-cap-off { display: inline; visibility: hidden; }
+.rnc-diagram figcaption.dg-head .see-more-line.dg-title { display: block; text-align: center; }
+.rnc-diagram .see-more-line.dg-title .recur-controls.dg-controls { display: inline-flex; margin: 0 0.4rem; vertical-align: baseline; }
+.rnc-diagram .dg-title .dg-cap-label { margin-bottom: 0.15rem; }
+.rnc-diagram .dg-title .dg-cap-text { display: inline; }
+.rnc-diagram .dg-title .dg-cap-text > .dg-cap-off { display: none; } /* only the current phrasing takes room: every line truly centred */
+@media (max-width: 52rem) { .keywords .kw-break { display: none; } } /* the first four no longer share a row: plain wrapping */
+/* narrowest phones (≤ 20rem): the player's control row tightens so the full-window button stays inside the card */
+@media (max-width: 20rem) { .rw-controls { padding-left: 0.55rem; padding-right: 0.55rem; gap: 0.2rem; } }
