@@ -2315,7 +2315,7 @@ html.rw-full-open, html.rw-full-open body { overflow: hidden; }
 /* bounded states: on phones the induction bound takes its own centred line, as it is wider than the column */
 .formula.bound-eq { margin: 0.7rem 0; }
 .formula.bound-ind { container-type: inline-size; }
-.formula.bound-ind > math { font-size: min(1em, calc(100cqi / 17.2)); } /* the bound is about 16em wide: shrink it to the box on phones */
+.formula.bound-ind > math { font-size: min(1em, calc(100cqi / 18.6)); } /* the bound is about 16em wide: shrink it to the box on phones */
 /* switch options take the track's size (the base button rule set its own), never larger than their label */
 .recur-controls .tabs button { font-size: inherit; }
 .recur-titlebar .recur-controls-head .tabs { font-size: 0.82rem; }
@@ -2327,3 +2327,24 @@ html.rw-full-open, html.rw-full-open body { overflow: hidden; }
 .card-foot .card-foot-toggle:focus-visible, .recur-foot .compare-toggle:focus-visible { outline: none; color: var(--ink); background: color-mix(in srgb, var(--ours-mark) 14%, transparent); }
 /* a footnote inside a footer panel: flush with the text, set off by a little space */
 .recur-text .footnote.fn-in-panel { margin: 0.8rem 0 0; padding-left: 1em; padding-right: 0; }
+math .mm-idx { margin-left: 0.04em; } /* a hair of air between a subscript and its [i] */
+/* the pseudo-gradient by cases: about 16em wide, shrunk to the box on phones */
+.formula.grad-cases { container-type: inline-size; }
+.formula.grad-cases > math { font-size: min(1em, calc(100cqi / 17)); }
+.formula.grad-cases mtext { font-family: inherit; }
+.formula.grad-cases mtd { padding: 0.12em 0.1em; } /* column vector: compact cells (centred by default) */
+mover.pd > mo:last-child { font-size: 0.7em; transform: translateY(-0.08em); } /* pseudo-derivative: a small tilde with a little air above the symbol, as \tilde in the paper */
+/* tall brackets and the sign after a subscripted norm: trim the glyphs' side space */
+.formula mo.vec-r { margin-left: -0.3em; }
+.formula mo.vec-l { margin-left: -0.1em; }
+.formula mo.le-tuck { margin-left: -0.12em; }
+/* function-name chips (max, min) sit right against their bracket: no operator spacing after them */
+.recur-card mpadded.op:not(.op-inline):has(> mi), .formula mpadded.op:not(.op-inline):has(> mi), .stepper mpadded.op:not(.op-inline):has(> mi) { margin-right: 0.03em; }
+/* the condition inside an indicator's brackets: a size smaller, lifted a touch to stay centred */
+.formula .ind-in { font-size: 0.82em; }
+/* an invisible copy of the trailing "for all ..." on the left keeps the main inequality centred; the line is about 18em wide, so it shrinks to the box on phones */
+.formula.norm-frac { container-type: inline-size; }
+.formula.norm-frac > math { font-size: min(1em, calc(100cqi / 22)); }
+/* norm bars around a tall fraction: two hairlines each side, drawn as backgrounds (stretched glyphs come out too heavy) */
+.formula mpadded.norm-bars { --l: linear-gradient(currentColor, currentColor); padding: 0.1em 0.42em 0.06em; background-image: var(--l), var(--l), var(--l), var(--l); background-repeat: no-repeat; background-size: max(1px, 0.05em) 100%; background-position: 0 0, 0.15em 0, calc(100% - 0.15em) 0, 100% 0; }
+.formula .norm-sub { font-size: 0.62em; margin-left: 0.12em; } /* the norm's name: a touch smaller than a normal subscript (0.71em), off the bar; an explicit size replaces the automatic script scaling */
