@@ -904,7 +904,7 @@ h2 .sec-sub .ph { display: inline-block; } /* subheader phrases (from the storyl
 .unit { display: inline-block; } /* a phrase kept on one line when it fits: lines break between units */
 /* an example temporal pattern in running text: italic, with its events as maths-style letters */
 .pattern { font-style: italic; color: var(--ink); white-space: nowrap; }
-.pattern i { font-family: "Latin Modern Math Web", "STIX Two Math", "Cambria Math", "Latin Modern Math", serif; font-size: 1.08em; line-height: 0; padding-inline: 0.03em; }
+.pattern i { font-family: "Latin Modern Math Web", "STIX Two Math", "Cambria Math", "Latin Modern Math", serif; font-size: 1.15em; line-height: 0; padding-inline: 0.03em; }
 /* a short list inside a property card */
 .card p.list-intro { margin-top: 0.6rem; }
 .card-list { margin: 0.3rem 0 0; padding-left: 1.2rem; }
@@ -1627,7 +1627,7 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .rw-dot .rw-dot-idx { font-style: normal; font-size: 8px; font-weight: 600; }
 .rw-dot circle { r: 13px; }
 /* entry index [i]: smaller and lighter than the symbol it indexes */
-math .mm-idx { font-size: 0.82em; opacity: 0.62; }
+math .mm-idx { font-size: 0.88em; opacity: 0.62; }
 .rw-idx { font-size: 0.8em; opacity: 0.62; }
 .rw-key .rw-idx { font-size: 0.8em; }
 /* the dot labels x_k[i]: fit and centred inside the circle */
@@ -2015,7 +2015,7 @@ pre.bib { background: color-mix(in srgb, var(--ours-mark) 7%, var(--card)); bord
 .card-foot .cf-group { margin: 0.7rem 0 0.1rem; font-weight: 700; }
 .card-foot .recur-collapse-inner > .cf-group:first-child { margin-top: 0; }
 /* Latin Modern is smaller than the sans text: inline maths in running text a touch larger */
-:is(p, li) math:not([display="block"]) { font-size: 1.08em; }
+:is(p, li) math:not([display="block"]) { font-size: 1.15em; }
 /* Sensitivity: the sensitivity factor ∂y_T/∂z_t chipped in the property colour, wherever it appears */
 math .chip-f { padding: 0.12em 0.18em; margin-inline: 0.06em; border-radius: 0.3em; background: color-mix(in srgb, var(--prop-c) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--prop-c) 40%, transparent); }
 math .chip-f { padding-block: 0.2em; } /* a little more room above and below */
@@ -2312,3 +2312,18 @@ html.rw-full-open, html.rw-full-open body { overflow: hidden; }
 }
 @media (pointer: coarse) { .rw-table .rw-val::after { inset: -3px; } } /* table cells sit close together: only a little extra */
 .instant, .instant * { transition: none !important; } /* a panel closed at once (see closeAboveAtOnce) */
+/* bounded states: on phones the induction bound takes its own centred line, as it is wider than the column */
+.formula.bound-eq { margin: 0.7rem 0; }
+.formula.bound-ind { container-type: inline-size; }
+.formula.bound-ind > math { font-size: min(1em, calc(100cqi / 17.2)); } /* the bound is about 16em wide: shrink it to the box on phones */
+/* switch options take the track's size (the base button rule set its own), never larger than their label */
+.recur-controls .tabs button { font-size: inherit; }
+.recur-titlebar .recur-controls-head .tabs { font-size: 0.82rem; }
+/* equations: binary-operator spacing around the operator chips */
+.recur-card mpadded.op:not(.op-inline), .formula mpadded.op:not(.op-inline), .stepper mpadded.op:not(.op-inline) { margin-inline: 0.16em; }
+/* [i] after a lower-case symbol (x, s) sits a little lower, centred on the letter and its subscript */
+.rw-key-x .rw-idx, .rw-key-s .rw-idx, .rw-v ~ .rw-idx { position: relative; top: 0.14em; }
+/* footer rows: keyboard focus shown by a soft tint, not a box around the full-width row */
+.card-foot .card-foot-toggle:focus-visible, .recur-foot .compare-toggle:focus-visible { outline: none; color: var(--ink); background: color-mix(in srgb, var(--ours-mark) 14%, transparent); }
+/* a footnote inside a footer panel: flush with the text, set off by a little space */
+.recur-text .footnote.fn-in-panel { margin: 0.8rem 0 0; padding-left: 1em; padding-right: 0; }
