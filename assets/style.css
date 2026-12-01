@@ -2346,5 +2346,6 @@ mover.pd > mo:last-child { font-size: 0.7em; transform: translateY(-0.08em); } /
 .formula.norm-frac { container-type: inline-size; }
 .formula.norm-frac > math { font-size: min(1em, calc(100cqi / 22)); }
 /* norm bars around a tall fraction: two hairlines each side, drawn as backgrounds (stretched glyphs come out too heavy) */
-.formula mpadded.norm-bars { --l: linear-gradient(currentColor, currentColor); padding: 0.1em 0.42em 0.06em; background-image: var(--l), var(--l), var(--l), var(--l); background-repeat: no-repeat; background-size: max(1px, 0.05em) 100%; background-position: 0 0, 0.15em 0, calc(100% - 0.15em) 0, 100% 0; }
-.formula .norm-sub { font-size: 0.62em; margin-left: 0.12em; } /* the norm's name: a touch smaller than a normal subscript (0.71em), off the bar; an explicit size replaces the automatic script scaling */
+mpadded.norm-bars { --l: linear-gradient(currentColor, currentColor); padding: 0.1em 0.42em 0.06em; background-image: var(--l), var(--l), var(--l), var(--l); background-repeat: no-repeat; background-size: max(1px, 0.05em) 100%; background-position: 0 0, 0.15em 0, calc(100% - 0.15em) 0, 100% 0; }
+math .norm-sub { font-size: 0.62em; margin-left: 0.12em; } /* the norm's name: a touch smaller than a normal subscript (0.71em), off the bar; an explicit size replaces the automatic script scaling */
+mpadded.norm-bars.nb-sm { padding: 0 0.34em; background-position: 0 0, 0.13em 0, calc(100% - 0.13em) 0, 100% 0; } /* norms of single symbols: bars of letter height (set by the mpadded), a tighter gap */
