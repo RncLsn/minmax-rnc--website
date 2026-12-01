@@ -107,6 +107,7 @@
       <div class="wrap wide">
         <h2 id="why-title"><span class="sec-n" aria-hidden="true">1</span><span class="sec-t">The goal<span class="sec-sub"><span class="ph">Truly <span class="nowrap">long-sequence</span> processing:</span> <span class="ph"><span class="term" data-concept="four-properties">four properties</span> needed</span></span></span></h2>
         <p class="lead prop-intro">Any model for truly <span class="nowrap">long-sequence</span> processing needs the following four properties:</p>
+        <div class="prop-scope">
         <nav class="display-list prop-nav" aria-label="The four properties"><a class="dl-item" href="#prop-expressivity"><img class="dl-icon" src="assets/icons/expressivity.svg" alt="" width="64" height="64"><span class="dl-name">Expressivity</span></a> <a class="dl-item" href="#prop-efficiency"><img class="dl-icon" src="assets/icons/efficiency.svg" alt="" width="64" height="64"><span class="dl-name">Efficiency</span></a> <a class="dl-item" href="#prop-stability"><img class="dl-icon" src="assets/icons/stability.svg" alt="" width="64" height="64"><span class="dl-name">Stability</span></a> <a class="dl-item" href="#prop-sensitivity"><img class="dl-icon" src="assets/icons/sensitivity.svg" alt="" width="64" height="64"><span class="dl-name">Sensitivity</span></a></nav>
         <h3 class="subsection" id="four-properties">Description of the four properties</h3>
         <div class="cards">
@@ -222,6 +223,7 @@
 <div class="formula formula-sm"><math display="block"><mrow class="chip-f chip-sym"><msub><mi>&gamma;</mi><mi>t</mi></msub></mrow><mo lspace="0.2778em" rspace="0.2778em">=</mo><mfrac><mpadded depth="0.42em"><mrow><mo>&part;</mo><msub><mi>y</mi><mi>T</mi></msub></mrow></mpadded><mpadded height="0.72em"><mrow><mo>&part;</mo><msub><mi>x</mi><mi>t</mi></msub></mrow></mpadded></mfrac><mo lspace="0.2778em" rspace="0.2778em">=</mo><mfrac><mpadded depth="0.42em"><mrow><mo>&part;</mo><msub><mi>y</mi><mi>T</mi></msub></mrow></mpadded><mpadded height="0.72em"><mrow><mo>&part;</mo><msub><mi>x</mi><mi>T</mi></msub></mrow></mpadded></mfrac><mspace width="0.15em"/><munderover><mo>&prod;</mo><mrow><mi>s</mi><mo lspace="0.2778em" rspace="0.2778em">=</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mi>T</mi></munderover><mfrac><mpadded voffset="-0.11em" height="-0.11em" depth="+0.11em"><mrow><mo>&part;</mo><msub><mi>x</mi><mi>s</mi></msub></mrow></mpadded><mrow><mo>&part;</mo><msub><mi>x</mi><mrow><mi>s</mi><mo>&minus;</mo><mn>1</mn></mrow></msub></mrow></mfrac></math></div>
 <p>It stays away from zero only if the factors do not all shrink.</p></div></div></div></div>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -411,6 +413,7 @@
       <div class="wrap wide">
         <h2 id="properties-title"><span class="sec-n" aria-hidden="true">4</span><span class="sec-t">Why it works<span class="sec-sub"><span class="ph">MinMax RNCs have all four properties</span></span></span></h2>
         <p class="lead lead-big">Swapping <math><mpadded class="op classic pair op-inline" height="0.76em" depth="0.2em"><mrow><mo lspace="0" rspace="0">+</mo><mo lspace="0" rspace="0.2em">,</mo><mo lspace="0" rspace="0">&times;</mo></mrow></mpadded></math> for <math><mpadded class="op pair op-inline" height="0.76em" depth="0.2em"><mrow><mo lspace="0" rspace="0">&oplus;</mo><mo lspace="0" rspace="0.2em">,</mo><mo lspace="0" rspace="0">&otimes;</mo></mrow></mpadded></math> is a simple change, <span class="unit">but it is enough to guarantee all four properties.</span></p>
+        <div class="prop-scope">
         <nav class="display-list prop-nav" aria-label="The four properties in MinMax RNCs"><a class="dl-item" href="#mm-expressivity"><img class="dl-icon" src="assets/icons/expressivity.svg" alt="" width="64" height="64"><span class="dl-name">Expressivity</span></a> <a class="dl-item" href="#mm-efficiency"><img class="dl-icon" src="assets/icons/efficiency.svg" alt="" width="64" height="64"><span class="dl-name">Efficiency</span></a> <a class="dl-item" href="#mm-stability"><img class="dl-icon" src="assets/icons/stability.svg" alt="" width="64" height="64"><span class="dl-name">Stability</span></a> <a class="dl-item" href="#mm-sensitivity"><img class="dl-icon" src="assets/icons/sensitivity.svg" alt="" width="64" height="64"><span class="dl-name">Sensitivity</span></a></nav>
         <h3 class="subsection" id="minmax-properties">The properties of MinMax RNCs</h3>
         <div class="cards">
@@ -476,6 +479,7 @@
             <p><span class="lead-in">State gradients need not vanish:</span> a neuron can carry its state unchanged, or with its entries reordered, across any number of steps, so gradients<sup class="fn-ref"><a href="#fn-autodiff" aria-label="Note on gradients">*</a></sup> between distant steps keep full strength and the model can learn dependencies spanning arbitrarily long ranges.</p>
           <div class="card-foots"><div class="card-foot"><button type="button" class="compare-toggle card-foot-toggle" aria-expanded="false" aria-controls="mm-sensitivity-more-1" hidden><span>Gradients that do not vanish</span><svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="recur-collapse" id="mm-sensitivity-more-1"><div class="recur-collapse-inner recur-text"><p>The neurons behind the expressivity of MinMax RNCs act on their states either as the identity or as a permutation of entries. Over any number of steps, the gradient of the state with respect to an earlier state is then a permutation matrix: its norm is exactly one, so it neither vanishes nor explodes, and the training signal from a late output reaches arbitrarily early inputs at full strength.</p></div></div></div></div>
           </div>
+        </div>
         </div>
         <p class="footnote" id="fn-autodiff"><span class="fn-mark" aria-hidden="true">*</span>Gradients are in fact <em>pseudo-gradients</em>, those that automatic differentiation computes <span class="aside">(as in PyTorch)</span>, which agree with the true gradients almost everywhere.</p>
       </div>

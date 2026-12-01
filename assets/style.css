@@ -926,7 +926,7 @@ a.dl-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { a.dl-item { transition: none; } }
 
 /* section 1: the four-property chips as a sticky bar under the top bar while the cards scroll by */
-#why .lead:has(+ .prop-nav) { margin-bottom: 0; }
+#why .lead:has(+ .prop-scope) { margin-bottom: 0; }
 .prop-nav { position: sticky; top: 2.75rem; z-index: 30; margin: 0.6rem -1rem 0.6rem; padding: 0.5rem 1rem; }
 .prop-nav.stuck { background: var(--page); box-shadow: 0 0 0 100vmax var(--page), 0 7px 10px -9px rgba(0, 0, 0, 0.35); clip-path: inset(0 -100vmax -12px); } /* a full-width band (the shadow paints the page colour out to the edges) */
 .prop-nav.stuck::after { content: ""; position: absolute; left: -100vmax; right: -100vmax; bottom: 0; height: 1px; background: var(--line); }
@@ -1354,10 +1354,10 @@ mpadded.op.wheel mpadded > mo { clip-path: circle(0.27em at 50% 52%); } /* only 
 .card-foot .recur-collapse.open .recur-collapse-inner { padding-bottom: 1rem; }
 .card-foot .recur-collapse-inner > :last-child { margin-bottom: 0; }
 .card-foot .recur-collapse-inner .card-list { margin: 0 0 0.6rem; }
-#properties .lead:has(+ .prop-nav) { margin-bottom: 0; }
-#properties .lead:has(+ .prop-nav) { text-align: center; } /* the sentence introducing the chips, centred above them */
-#properties .lead:has(+ .prop-nav) { margin-top: 1.6rem; } /* more room between the heading and the centred sentence */
-#properties .lead:has(+ .prop-nav) { margin-bottom: 0.35rem; }
+#properties .lead:has(+ .prop-scope) { margin-bottom: 0; }
+#properties .lead:has(+ .prop-scope) { text-align: center; } /* the sentence introducing the chips, centred above them */
+#properties .lead:has(+ .prop-scope) { margin-top: 1.6rem; } /* more room between the heading and the centred sentence */
+#properties .lead:has(+ .prop-scope) { margin-bottom: 0.35rem; }
 /* section 4 chips: the property is guaranteed by MinMax RNCs — a green check, as in the comparison table */
 #properties .prop-nav a.dl-item::after { content: "\2713"; margin-left: 0.4em; font-weight: 800; color: var(--yes); }
 #properties .prop-nav a.dl-item::after { margin-left: -0.05em; }
@@ -2097,3 +2097,8 @@ h3.results-sub .good { font-weight: 650; }
   .formula math.wide-only { display: none; }
   .formula math.narrow-only { display: block math; }
 }
+/* full-width decorations (the sticky bars' bands reach ±100vmax) must not widen the page: clip sideways overflow
+   (clip, not hidden: sticky positioning keeps working) */
+html, body { overflow-x: clip; } /* on both: html's own value goes to the viewport, so body keeps clipping its content */
+.prop-scope { position: relative; } /* the property chips stay stuck only alongside their own cards */
+#why .prop-intro { text-align: center; text-wrap: balance; } /* centred above the centred chips, as in section 4 */

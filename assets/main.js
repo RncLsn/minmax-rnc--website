@@ -554,9 +554,24 @@ function stepperState() {
 // Sections 1 and 4: the property chips stick under the top bar; mark when stuck and which card is in view.
 document.querySelectorAll('.prop-nav').forEach((nav) => {
   const items = Array.from(nav.querySelectorAll('a.dl-item')).map((a) => ({ a, card: document.querySelector(a.getAttribute('href')) })).filter((x) => x.card);
+  // when the bar sticks it may get shorter (2 x 2 -> one compact row): the element after it takes up the
+  // difference, so the content below does not jump up under the bar
+  const next = nav.nextElementSibling;
   function update() {
     const top = parseFloat(getComputedStyle(nav).top) || 0;
-    nav.classList.toggle('stuck', nav.getBoundingClientRect().top <= top + 0.5);
+    const stick = nav.getBoundingClientRect().top <= top + 0.5;
+    if (stick !== nav.classList.contains('stuck')) {
+      const h0 = nav.offsetHeight;
+      nav.classList.toggle('stuck', stick);
+      if (stick) nav.classList.remove('two-by-two'); // stuck bars are one row: drop the 2 x 2 now, before measuring
+      if (next) {
+        next.style.paddingTop = ''; // padding, not margin: margins would collapse with the bar's own
+        if (stick) {
+          const d = h0 - nav.offsetHeight;
+          if (d > 0.5) next.style.paddingTop = (parseFloat(getComputedStyle(next).paddingTop) + d) + 'px';
+        }
+      }
+    }
     const line = nav.getBoundingClientRect().bottom + 24;
     let cur = null;
     items.forEach((x) => { if (x.card.getBoundingClientRect().top <= line) cur = x; });
