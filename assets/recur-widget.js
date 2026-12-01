@@ -78,7 +78,7 @@
   const bFull = el('button', 'rw-btn rw-full-btn');
   bFull.type = 'button';
   ctrl.appendChild(bFull);
-  let overlay = null, placeholder = null;
+  let overlay = null, placeholder = null, returnTop = 0;
   function fitChartFrame() {
     const svg = chart.querySelector('svg');
     if (!svg) return;
@@ -97,6 +97,7 @@
   function fullWindow(on) {
     if (on === !!overlay) return;
     if (on) {
+      returnTop = root.getBoundingClientRect().top; // where the player sat on screen, to come back to on exit
       placeholder = document.createComment('recur-widget');
       root.parentNode.insertBefore(placeholder, root);
       overlay = el('div', 'rw-full');
@@ -117,6 +118,9 @@
       overlay.remove();
       overlay = placeholder = null;
       document.documentElement.classList.remove('rw-full-open');
+      // back where the reader left: the player at the same height on screen as before
+      const back = () => window.scrollBy({ top: root.getBoundingClientRect().top - returnTop, behavior: 'instant' });
+      back(); requestAnimationFrame(back);
     }
     setFullLabel(on);
     fitControls();

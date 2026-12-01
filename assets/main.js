@@ -1,3 +1,13 @@
+// keep an element where it is on screen while panels above it open or close (else the page jumps)
+function holdInPlace(el, ms) {
+  const top0 = el.getBoundingClientRect().top, t0 = performance.now();
+  const step = () => {
+    const d = el.getBoundingClientRect().top - top0;
+    if (Math.abs(d) >= 0.5) window.scrollBy({ top: d, behavior: 'instant' }); // instant: the page has smooth scrolling
+    if (performance.now() - t0 < ms) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 // minmaxrnc.org: worked-example stepper, results charts, BibTeX copy.
 // The page reads fine without this script; it only adds interaction.
 document.documentElement.classList.add('js');
@@ -185,6 +195,7 @@ function stepperState() {
   }
   items.forEach((item) => item.row.addEventListener('click', () => {
     const open = !item.open;
+    holdInPlace(item.row, DURATION + 150);
     items.forEach((other) => { if (other !== item) set(other, false); });
     set(item, open);
   }));
@@ -653,10 +664,10 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     store.appendChild(d);
     t.setAttribute('aria-describedby', d.id);
     if (!t.closest('a, button')) t.tabIndex = 0;
-    t.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType || 'mouse'; });
+    t.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType || 'mouse'; t.dataset.tapping = lastPointer === 'mouse' ? '' : '1'; });
     t.addEventListener('mouseenter', () => { if (lastPointer === 'mouse') show(t); });
     t.addEventListener('mouseleave', () => { if (lastPointer === 'mouse' && current === t) hide(); });
-    t.addEventListener('focus', () => show(t));
+    t.addEventListener('focus', () => { if (!t.dataset.tapping) show(t); }); // keyboard focus shows it; a tap is handled by the click below
     t.addEventListener('blur', () => { if (current === t) hide(); });
     t.addEventListener('click', (e) => {
       const target = t.dataset.target && document.querySelector(t.dataset.target);
@@ -667,6 +678,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
       // touch: a tap shows the definition (with a "Go there" link when the term has a target)
       e.preventDefault();
       e.stopPropagation();
+      t.dataset.tapping = '';
       if (current === t) hide(); else show(t);
     });
     if (t.dataset.target) t.classList.add('has-target');
@@ -999,6 +1011,7 @@ document.addEventListener('click', (e) => {
       set(row, false);
       row.btn.addEventListener('click', () => {
         const open = row.btn.getAttribute('aria-expanded') !== 'true';
+        holdInPlace(row.btn, 600);
         rows.forEach((r) => { if (r !== row) set(r, false); }); // at most one row open at a time
         set(row, open);
       });

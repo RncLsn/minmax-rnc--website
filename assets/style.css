@@ -2289,3 +2289,25 @@ html.rw-full-open, html.rw-full-open body { overflow: hidden; }
 @media (min-width: 60rem) and (min-height: 32.01rem) { .rw-full .rw-chart > svg.rw-svg { max-width: 36rem; } } /* wide full window: the chart scaled so its labels match the text beside it (~13px) */
 @media (min-width: 60rem) and (min-height: 32.01rem) { .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { grid-row: 3 / span 2; align-self: stretch; display: flex; flex-direction: column; } .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) > .rw-chart { flex: 1; justify-content: center; } } /* wide full window: the chart box as tall as the two left boxes, chart centred inside */
 .rw-band.rw-snap { transition: none; } /* placed at once on layout changes */
+/* the narrowest phones (~320px): the hero and property chips never run past the screen edge */
+@media (max-width: 22rem) {
+  nav.links.two-by-two { grid-template-columns: repeat(2, minmax(0, max-content)); max-width: 100%; }
+  nav.links.two-by-two > a { white-space: normal; padding-inline: 0.6rem; }
+  .prop-nav.two-by-two { max-width: 100%; }
+  .prop-nav .dl-item { font-size: 0.88rem; }
+  #properties .prop-nav a.dl-item { padding-left: 0.5em; padding-right: 0.45em; }
+}
+/* phones: the player's sticky bar meets the top nav exactly, no strip of text between them */
+@media (max-width: 22rem) {
+  .prop-nav.two-by-two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; padding-inline: 0.5rem; width: auto; }
+  .prop-nav.two-by-two .dl-item { min-width: 0; }
+}
+@media (max-width: 22rem) { .prop-nav .dl-item { font-size: 0.82rem; gap: 0.3em; } }
+.rw-controls { top: 2.55rem; } /* tucked just under the top nav (42-44px tall), so no strip of page shows between them */
+/* touch screens: larger invisible tap areas on the small controls (their look is unchanged) */
+@media (pointer: coarse) {
+  .read-more, .alg-pill, .recur-controls .tabs button, .rw-controls .rw-btn, .rw-table .rw-val, .copy-bib { position: relative; }
+  .read-more::after, .alg-pill::after, .recur-controls .tabs button::after, .rw-controls .rw-btn::after, .rw-table .rw-val::after, .copy-bib::after { content: ""; position: absolute; inset: -8px -3px; }
+  .alg-pill::after { inset: -13px -6px; }
+}
+@media (pointer: coarse) { .rw-table .rw-val::after { inset: -3px; } } /* table cells sit close together: only a little extra */
