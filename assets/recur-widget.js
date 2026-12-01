@@ -119,7 +119,7 @@
       overlay = placeholder = null;
       document.documentElement.classList.remove('rw-full-open');
       // back where the reader left: the player at the same height on screen as before
-      const back = () => window.scrollBy({ top: root.getBoundingClientRect().top - returnTop, behavior: 'instant' });
+      const back = () => jumpBy(root.getBoundingClientRect().top - returnTop);
       back(); requestAnimationFrame(back);
     }
     setFullLabel(on);

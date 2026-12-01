@@ -1,10 +1,20 @@
+// jump the page by dy pixels at once: the page scrolls smoothly (CSS), and Safari does not reliably honour
+// behavior 'instant', so smooth scrolling is switched off for the jump itself
+function jumpBy(dy) {
+  const h = document.documentElement, prev = h.style.scrollBehavior;
+  h.style.scrollBehavior = 'auto';
+  window.scrollBy(0, dy);
+  h.style.scrollBehavior = prev;
+}
 // keep an element where it is on screen while panels above it open or close (else the page jumps)
 function holdInPlace(el, ms) {
+  // runs at least ms, then until the layout has been still for 150ms (panels may start or end late), at most 2s
   const top0 = el.getBoundingClientRect().top, t0 = performance.now();
+  let still = t0;
   const step = () => {
-    const d = el.getBoundingClientRect().top - top0;
-    if (Math.abs(d) >= 0.5) window.scrollBy({ top: d, behavior: 'instant' }); // instant: the page has smooth scrolling
-    if (performance.now() - t0 < ms) requestAnimationFrame(step);
+    const now = performance.now(), d = el.getBoundingClientRect().top - top0;
+    if (Math.abs(d) >= 0.5) { jumpBy(d); still = now; }
+    if (now - t0 < 2000 && (now - t0 < ms || now - still < 150)) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
@@ -110,7 +120,7 @@ function stepperState() {
       state.layers = b.dataset.layers;
       show();
       const delta = capLine.getBoundingClientRect().top - before;
-      if (delta) window.scrollBy({ top: delta, behavior: 'instant' });
+      if (delta) jumpBy(delta);
     });
   });
   show();
@@ -372,7 +382,7 @@ function stepperState() {
       if (still) {
         const y = btn.getBoundingClientRect().top;
         panel.hidden = !open;
-        if (!open) { const dy = btn.getBoundingClientRect().top - y; if (Math.abs(dy) > 0.5) window.scrollBy({ top: dy, behavior: 'instant' }); }
+        if (!open) { const dy = btn.getBoundingClientRect().top - y; if (Math.abs(dy) > 0.5) jumpBy(dy); }
         return;
       }
       panel.hidden = false;
@@ -386,14 +396,14 @@ function stepperState() {
       let y0 = btn.getBoundingClientRect().top, raf = 0;
       const hold = () => {
         const dy = btn.getBoundingClientRect().top - y0;
-        if (Math.abs(dy) > 0.5) window.scrollBy({ top: dy, behavior: 'instant' });
+        if (Math.abs(dy) > 0.5) jumpBy(dy);
         if (anim) raf = requestAnimationFrame(hold);
       };
       if (!open) raf = requestAnimationFrame(hold);
       anim.onfinish = () => {
         panel.style.overflow = ''; if (!open) panel.hidden = true; anim = null;
         cancelAnimationFrame(raf);
-        if (!open) { const dy = btn.getBoundingClientRect().top - y0; if (Math.abs(dy) > 0.5) window.scrollBy({ top: dy, behavior: 'instant' }); }
+        if (!open) { const dy = btn.getBoundingClientRect().top - y0; if (Math.abs(dy) > 0.5) jumpBy(dy); }
       };
     }
     btn.hidden = false;
@@ -767,7 +777,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     less.addEventListener('click', () => {
       // bring the paragraph back into view first, then fold the box under it
       const top = btn.getBoundingClientRect().top;
-      if (top < 80) window.scrollBy({ top: top - 120, behavior: 'instant' });
+      if (top < 80) jumpBy(top - 120);
       driver.click();
       btn.focus({ preventScroll: true });
     });
@@ -830,17 +840,10 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     row.btn.addEventListener('click', () => {
       const open = row.btn.getAttribute('aria-expanded') !== 'true';
       // keep the clicked row where it is on screen while panels above it collapse (else the page jumps)
-      const top0 = row.btn.getBoundingClientRect().top;
+      holdInPlace(row.btn, 500);
       rows.forEach((r) => { if (r !== row) set(r, false); }); // at most one row open at a time
       set(row, open);
       fit();
-      const t0 = performance.now();
-      const hold = () => {
-        const d = row.btn.getBoundingClientRect().top - top0;
-        if (Math.abs(d) >= 0.5) window.scrollBy({ top: d, behavior: 'instant' }); // instant: the page has smooth scrolling
-        if (performance.now() - t0 < 500) requestAnimationFrame(hold);
-      };
-      requestAnimationFrame(hold);
     });
   });
   // a link into a footer panel (e.g. the MinMax algebra tag) opens it
@@ -974,7 +977,7 @@ document.addEventListener('click', (e) => {
           const before = less.getBoundingClientRect().top;
           panel.hidden = true;
           show();
-          window.scrollBy({ top: btn.getBoundingClientRect().top - before, behavior: 'instant' });
+          jumpBy(btn.getBoundingClientRect().top - before);
           return;
         }
         // Otherwise the whole text is in view: fold it smoothly, the page above does not move.
