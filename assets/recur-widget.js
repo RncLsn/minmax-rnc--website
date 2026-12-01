@@ -403,7 +403,32 @@
   function setDotValue(g, v) { g.querySelector('text').textContent = fmt(v); }
 
 
-  function moveDots(k, vals) { dots.forEach((g, e) => { setDotValue(g, vals[e]); g.style.transform = `translate(${cx(k)}px, ${cy(vals[e])}px)`; }); }
+  function moveDots(k, vals) {
+    dots.forEach((g, e) => { setDotValue(g, vals[e]); g.style.transform = `translate(${cx(k)}px, ${cy(vals[e])}px)`; });
+    followLive(k);
+  }
+  // mid-step: a dashed connector from the previous state to the state box, redrawn every frame from the box's
+  // current (animated) position, so it follows the box instead of jumping ahead; solid once the step is done
+  let liveRaf = 0;
+  function followLive(k) {
+    const svg = chart.querySelector('svg');
+    cancelAnimationFrame(liveRaf);
+    if (!svg) return;
+    if (k <= t) { svg.querySelectorAll('.rw-trail-live').forEach((p) => p.remove()); return; }
+    const prev = states()[k - 1];
+    const t0 = performance.now();
+    const tick = () => {
+      dots.forEach((g, e) => {
+        let p = svg.querySelector('.rw-trail-live.e' + e);
+        if (!p) { p = svgEl('path', { class: 'rw-trail rw-trail-live e' + e }); svg.insertBefore(p, svg.querySelector('.rw-dot')); }
+        const m = new DOMMatrixReadOnly(getComputedStyle(g).transform);
+        p.setAttribute('d', `M${cx(k - 1)} ${cy(prev[e])} H${m.e.toFixed(1)} V${m.f.toFixed(1)}`);
+      });
+      if (performance.now() - t0 < PHASE() * 1.6 + 200) liveRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
 
   // A step is four phases; "Sub-step" runs one phase, "Step" runs what is left of the current step.
   //   1: the numbers enter the formula   2: each ⊗ / min keeps the smaller value (the dot carries the state

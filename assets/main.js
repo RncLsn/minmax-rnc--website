@@ -603,6 +603,7 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     'gpt2': { def: 'A Transformer language model by OpenAI (2019); its 124M-parameter version is a standard baseline' },
     'linear-recurrence': { def: 'The update of Linear RNNs: the new state is a matrix times the old state, plus an input term' },
     'minmax-recurrence': { def: 'The update of MinMax neurons: linear recurrence with the sum and product of the MinMax algebra, x_t = (r_t ⊗ x_{t−1}) ⊕ s_t', target: '#minmax-recurrence', targetLabel: 'See the recurrence' },
+    'minmax-neurons': { def: 'Recurrent neurons whose state is updated by MinMax recurrence, with inputs r_t and s_t computed from the current input', target: '#rnc-diagram', targetLabel: 'See the diagram' },
     'minmax-rncs': { def: 'MinMax Recurrent Neural Cascades: cascades of layers of MinMax recurrent neurons' },
     'feedforward-nets': { def: 'Neural networks such as MLPs', target: '#rnc-diagram', targetLabel: 'See the diagram' },
     'minmax-algebra': { def: 'The addition ⊕ and multiplication ⊗ of the MinMax algebra: on numbers, max and min; on vectors and matrices, ⊕ works entry by entry and ⊗ is a matrix product built from max and min', target: '#recur-algebra', targetLabel: 'About the MinMax algebra' },

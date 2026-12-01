@@ -22,6 +22,7 @@
   --recess: rgba(60, 40, 0, 0.22); /* inner shadow of expanded table panels */
   --classic-op: #5b7fa6; /* chips of the usual operators + and × */
   --data-c: #c0567a; /* tags for datasets (OpenWebText) */
+  --nn-c: #7a9a2e; /* tags for the feedforward networks */
   --ability-c: #5a63c8; /* results cards: the tested-ability badges (group-free tasks) */
   --ability-g: #a24a93; /* … and for group-based tasks (S₃, S₄) */
   --link-accent: #8f5c00; /* dark amber for small link arrows: readable on cream and white */
@@ -55,6 +56,7 @@
     --recess: rgba(0, 0, 0, 0.6);
     --classic-op: #8fb3dc;
     --data-c: #f08fb0;
+    --nn-c: #b5d36a;
     --ability-c: #a3a9f2;
     --ability-g: #e39bd6;
     --link-accent: #ffc13b;
@@ -2142,3 +2144,30 @@ mpadded.op:not(.op-inline) { padding-inline: 0.15em; margin-inline: 0.07em; }
 /* operators in definition bubbles: a fitted highlight like the tags, not chips */
 .term-tip .tip-op { display: inline; padding: 0 0.06em; margin: 0; border-radius: 0.08em; box-shadow: none; line-height: inherit; background: linear-gradient(transparent 18%, color-mix(in srgb, var(--ours-bar) 32%, transparent) 18%, color-mix(in srgb, var(--ours-bar) 32%, transparent) 96%, transparent 96%); }
 .term-tip .tip-op.classic { box-shadow: none; background: linear-gradient(transparent 18%, color-mix(in srgb, var(--classic-op) 22%, transparent) 18%, color-mix(in srgb, var(--classic-op) 22%, transparent) 96%, transparent 96%); }
+/* the widget chart: the connector of the step in progress, dashed until the step completes */
+.rw-trail-live { stroke-dasharray: 3 3; opacity: 0.65; }
+/* section 3: the defined terms of the two lead sentences, as tags in deeper amber at medium weight */
+#idea .lead .def-tag { font-weight: 500; }
+#idea .lead .def-tag > .term { --hl: color-mix(in srgb, var(--ours-bar) 38%, transparent); }
+.term[data-concept="feedforward-nets"] { --term-c: var(--nn-c); --hl: color-mix(in srgb, var(--nn-c) 20%, transparent); } /* the feedforward networks: their own olive colour */
+/* R, s, r: the default maths style (italic single letters, like x and u), not upright */
+mi.fn-reset, mi.fn-set { text-transform: math-auto; }
+.rw-fn, .rw-key-r, .rw-key-s, .rw-lab-cap, .rw-lab-floor { font-style: italic; }
+/* boxed formulas: Latin Modern brings its own room above and below, so the boxes need less padding */
+.formula { padding-block: 0.7rem; margin-block: 1.1rem; }
+.formula.formula-sm { padding-block: 0.55rem; }
+/* the maths box already holds room below the baseline: a little less padding at the bottom, so both look equal */
+.formula { padding-top: 0.75rem; padding-bottom: 0.5rem; }
+.formula.formula-sm { padding-top: 0.6rem; padding-bottom: 0.38rem; }
+.formula.formula-sm { padding-top: 0.66rem; padding-bottom: 0.4rem; } /* the main line of symbols centred in the box */
+.formula math.narrow-only mtd { padding-inline: 0; } /* the browser pads table cells; the = sign brings its own spacing */
+.formula math.narrow-only mtd:last-child { padding-left: 0.2778em; } /* the = opening a cell gets no left spacing of its own: give it TeX's */
+.formula math.narrow-only mtd:last-child { padding-left: 0.14em; } /* with the = sign's own spacing: about 0.42em before it */
+/* stacked formulas: no extra gap from the hidden one-line version before them, and table cells padded only
+   between rows (the browser pads every cell top and bottom) */
+.formula math.narrow-only { margin-top: 0 !important; }
+.formula math.narrow-only mtd { padding-block: 0.22em; }
+.formula math.narrow-only mtr:first-child > mtd { padding-top: 0; }
+.formula math.narrow-only mtr:last-child > mtd { padding-bottom: 0; }
+@media (max-width: 42rem) { .formula.formula-sm:has(math.narrow-only) { padding-top: 0.3rem; padding-bottom: 0.42rem; } } /* stacked: even space above and below */
+mo.paren-up { font-size: 1.22em; } /* explicit vector forms: parentheses a little larger, beside the big max / sum */
