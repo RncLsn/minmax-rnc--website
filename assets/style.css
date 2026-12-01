@@ -2042,3 +2042,23 @@ math .chip-sym { transform: translateY(-0.14em); } /* a lone symbol with a subsc
 /* the asterisk hangs to the left, so every line of the note starts at the same place */
 .footnote { padding-left: calc(10px + 1em); text-indent: -1em; }
 .footnote .fn-mark { display: inline-block; width: 1em; margin-right: 0; text-indent: 0; }
+.semi { font-weight: 600; }
+/* Recurrence card: a tinted title strip on top; the State / Notation switches below the equation, just above the footer rows */
+.recur-titlebar { margin: -0.9rem -1.25rem 1rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--line); border-radius: 9px 9px 0 0; background: color-mix(in srgb, var(--ours-mark) 13%, var(--page)); text-align: center; }
+.recur-titlebar .recur-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+@media (max-width: 44rem) { .recur-titlebar { margin: -0.8rem -0.9rem 0.9rem; padding: 0.65rem 0.9rem; } }
+.recur-card > .recur-controls.recur-controls-bottom { --strip: transparent; margin: 1rem -1.25rem 0; padding: 0.8rem 1.25rem 0.85rem; border-top: 1px solid var(--line); border-bottom: 0; border-radius: 0; background: none; }
+.recur-card > .recur-controls.recur-controls-bottom .tabs { background: color-mix(in srgb, var(--line) 70%, var(--page)); }
+@media (max-width: 44rem) { .recur-card > .recur-controls.recur-controls-bottom { margin: 0.9rem -0.9rem 0; padding: 0.7rem 0.9rem 0.75rem; } }
+.recur-card > .recur-controls-bottom + .recur-foot { margin-top: 0; } /* the switches sit right on the footer rows */
+/* title strip: title on the left, State / Notation switches on the right (stacked on narrow screens) */
+.recur-titlebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; text-align: left; padding-block: 0.7rem; }
+.recur-titlebar > .recur-controls.recur-controls-head { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; justify-content: flex-end; column-gap: 1.4rem; }
+.recur-titlebar > .recur-controls-head .tabs { background: color-mix(in srgb, var(--ink) 9%, color-mix(in srgb, var(--ours-mark) 13%, var(--page))); }
+@media (max-width: 44rem) { .recur-titlebar { justify-content: center; text-align: center; } .recur-titlebar > .recur-controls.recur-controls-head { justify-content: center; } }
+/* title strip switches: a size smaller, with tighter tracks and buttons to match */
+.recur-titlebar .recur-controls-head .ctl-label { font-size: 0.85rem; }
+.recur-titlebar .recur-controls-head .tabs { font-size: 0.76rem; padding: 2px; border-radius: 8px; }
+.recur-titlebar .recur-controls-head .tabs button, .recur-titlebar .recur-controls-head .tabs button[aria-pressed="true"] { padding: 0.2rem 0.65rem; border-radius: 6px; }
+.recur-titlebar .recur-controls-head .tabs .thumb { top: 2px; bottom: 2px; border-radius: 6px; }
+.recur-titlebar .recur-controls-head .ctl { gap: 0.4rem; }
