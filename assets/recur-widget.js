@@ -119,11 +119,25 @@
       document.documentElement.classList.remove('rw-full-open');
     }
     setFullLabel(on);
+    fitControls();
     fitChartFrame();
     dispatchEvent(new Event('resize')); // re-place the table band at the new size
     bFull.focus({ preventScroll: true });
   }
   setFullLabel(false);
+  // a bar too wide for one row: buttons turn icon-only one at a time, from the right (Step last)
+  function fitControls() {
+    const order = [bFull, bReset, bPlay, bSub, bStep];
+    const items = [pairStep, pairSub, bPlay, bReset, bFull];
+    order.forEach((b) => b.classList.remove('rw-ico'));
+    ctrl.classList.remove('rw-tight');
+    const mid = (it) => it.offsetTop + it.offsetHeight / 2;
+    const oneRow = () => ctrl.scrollWidth <= ctrl.clientWidth + 1 && items.every((it) => Math.abs(mid(it) - mid(items[0])) < 8);
+    for (const b of order) { if (oneRow()) break; b.classList.add('rw-ico'); }
+    ctrl.classList.toggle('rw-tight', order.some((b) => b.classList.contains('rw-ico')));
+  }
+  let ctrlW = 0;
+  new ResizeObserver(() => { const w = ctrl.clientWidth; if (w !== ctrlW) { ctrlW = w; fitControls(); } }).observe(ctrl);
   bFull.addEventListener('click', () => fullWindow(!overlay));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay && !padFor) fullWindow(false); });
   const hint = el('span', 'rw-hint', 'Change any value in the table <button type="button" class="rw-totable" aria-label="Scroll to the table">below<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v9M4 8.5 8 12.5 12 8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>, then step through the run.');
@@ -345,6 +359,7 @@
     }
     if (d === 2) h = `<div class="rw-vec-eq"><span class="rw-lhs">${sub('x', k)}</span><span class="rw-eq">=</span><span class="rw-vecbr">${h}</span></div>`; // x_k = [entry 1; entry 2]
     stageEq.innerHTML = h;
+    stageEq.dataset.k = String(k);
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -385,13 +400,27 @@
     const axX0 = PADL - 16, axY0 = cy(0) + 10;
     const xt = svgEl('text', { x: cx(T) + CW * 0.62, y: axY0 + 18, class: 'rw-axis-title', 'text-anchor': 'middle' }, svg); xt.textContent = 'Step'; // centred below the horizontal arrowhead
     const yt = svgEl('text', { x: axX0, y: cy(VMAX) - 28, class: 'rw-axis-title', 'text-anchor': 'middle' }, svg); yt.textContent = 'Value'; // centred above the vertical arrowhead
+    // open ends: caps run up to the top of the plot and floors down to the axis, fading out there,
+    // as both extend indefinitely (masks in user space, so the fade is the same length in every column)
+    const uid = Math.random().toString(36).slice(2, 7);
+    const capTop = cy(VMAX) - 20, floorBot = ay0; // floors reach the axis line itself
+    const fadeMask = (name, y1, y2, from, to) => {
+      const gr = svgEl('linearGradient', { id: `rw-${name}-g-${uid}`, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1, y2 }, defs);
+      svgEl('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': from }, gr);
+      svgEl('stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': to }, gr);
+      const m = svgEl('mask', { id: `rw-${name}-m-${uid}`, maskUnits: 'userSpaceOnUse', x: -1000, y: -1000, width: 4000, height: 4000 }, defs);
+      svgEl('rect', { x: -1000, y: -1000, width: 4000, height: 4000, fill: `url(#rw-${name}-g-${uid})` }, m);
+      return `url(#rw-${name}-m-${uid})`;
+    };
+    const capMask = fadeMask('cap', capTop, cy(VMAX) + 8, 0, 1);
+    const floorMask = fadeMask('floor', cy(0) - 6, floorBot, 1, 0.35); // still visible where it meets the axis, so it reads as running on below
     // caps and floors of every step (faint for future steps)
     data.steps.forEach((st, i) => {
       const k = i + 1, g = svgEl('g', { class: 'rw-col' + (k <= t ? ' done' : k === t + 1 ? ' current' : ''), 'data-k': k }, svg);
       const w = CW * 0.56, x0 = cx(k) - w / 2;
       if (d === 1) {
         const R = st.R[0][0];
-        if (R < VMAX) svgEl('rect', { x: x0, y: cy(VMAX) - 4, width: w, height: cy(R) - cy(VMAX) + 4, class: 'rw-cap' }, g);
+        svgEl('rect', { x: x0, y: capTop, width: w, height: cy(R) - capTop, class: 'rw-cap', mask: capMask }, g);
         svgEl('line', { x1: x0, x2: x0 + w, y1: cy(R), y2: cy(R), class: 'rw-capline' }, g);
         const tR = svgEl('text', { x: x0 + w + 3, y: cy(R) + 4, class: 'rw-lab rw-lab-cap' }, g); tR.textContent = RN();
       }
@@ -405,7 +434,7 @@
       }
       st.s.forEach((sv, e) => {
         const ww = d === 1 ? w : w / 2 - 1, xx = d === 1 ? x0 : x0 + e * (w / 2 + 1);
-        if (sv > 0) svgEl('rect', { x: xx, y: cy(sv), width: ww, height: cy(0) - cy(sv) + 4, class: 'rw-floor e' + e }, g);
+        svgEl('rect', { x: xx, y: cy(sv), width: ww, height: floorBot - cy(sv), class: 'rw-floor e' + e, mask: floorMask }, g);
         svgEl('line', { x1: xx, x2: xx + ww, y1: cy(sv), y2: cy(sv), class: 'rw-floorline e' + e }, g);
         if (d === 2) { // vector: the value of s_t[e] in a small cell right above its own floor bar
           const cs = 11, cxm = xx + ww / 2 - (cs - 1) / 2, sy = cy(sv) - cs - 2;
@@ -555,10 +584,14 @@
   function runPhase() {
     const k = t + 1;
     if (phase === 0) {
-      stageStep(k);
-      stage.classList.remove('p1', 'p2', 'p3', 'p4');
-      void stage.offsetWidth;
-      stage.classList.add('p1');
+      // the equation of step k is usually already on screen (shown while idle): keep it, no rebuild or fade
+      const shown = stageEq.dataset.k === String(k) && stage.classList.contains('p1') && !stage.classList.contains('p2');
+      if (!shown) {
+        stageStep(k);
+        stage.classList.remove('p1', 'p2', 'p3', 'p4');
+        void stage.offsetWidth;
+        stage.classList.add('p1');
+      }
       chart.querySelectorAll('.rw-col').forEach((c) => c.classList.toggle('current', +c.dataset.k === k));
       setPhase(k, 1, phaseText(k, 1));
     } else if (phase === 1) {
@@ -685,7 +718,15 @@
     root.classList.toggle('rw-vector', d === 2);
   }
   document.querySelectorAll('.recur-controls .dim-tabs button').forEach((b) => new MutationObserver(syncDim).observe(b, { attributes: true, attributeFilter: ['aria-pressed'] }));
-  addEventListener('resize', placeBand);
+  // layout changes (window resize, full window, wrapping): the band follows at once, no slide
+  function snapBand() {
+    const band = tableWrap.querySelector('.rw-band');
+    if (band) band.classList.add('rw-snap');
+    placeBand();
+    if (band) requestAnimationFrame(() => requestAnimationFrame(() => band.classList.remove('rw-snap')));
+  }
+  addEventListener('resize', snapBand);
+  new ResizeObserver(snapBand).observe(tableWrap);
   syncDim();
   // follow the Notation switch (Compact: ⊕, ⊗; Explicit: max, min)
   function syncNotation() {

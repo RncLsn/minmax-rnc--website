@@ -1721,7 +1721,7 @@ math .mm-idx { font-size: 0.82em; opacity: 0.62; }
 /* phones: the sticky controls on one row — icons only, except Step */
 @media (max-width: 30rem) {
   .rw-controls { flex-wrap: nowrap; gap: 0.35rem; }
-  .rw-controls .rw-btn:not(.rw-primary) > span { display: none; }
+  /* icon-only now handled one button at a time by the widget script */
   .rw-controls .rw-btn { padding: 0.3rem 0.6rem; }
 }
 /* the how-to hint, at the right end of the sticky controls */
@@ -2239,8 +2239,8 @@ html.rw-full-open, html.rw-full-open body { overflow: hidden; }
   .rw-full .rw-table { font-size: 0.8em; }
 }
 @media (orientation: landscape) and (max-height: 32rem) { .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { display: flex; flex-direction: column; justify-content: center; } } /* the chart centred in its tall card */
-.rw-full .rw-chart { display: flex; justify-content: center; } /* the chart centred across its card */
-.rw-full .rw-chart > svg { margin-inline: auto; }
+.rw-full .rw-chart { display: flex; flex-direction: column; align-items: center; } /* the chart centred across its card */
+.rw-full .rw-chart > svg { margin-inline: auto; width: 100%; }
 /* sideways full window: balance the columns, a smaller left side and a wider chart, so text reads at similar sizes */
 @media (orientation: landscape) and (max-height: 32rem) {
   .rw-full .recur-widget { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
@@ -2267,3 +2267,25 @@ html.rw-full-open, html.rw-full-open body { overflow: hidden; }
 /* a little more room above the step number inside the column highlight */
 .rw-table thead th { padding-top: 0.45rem; }
 @media (orientation: landscape) and (max-height: 32rem) { .rw-full .rw-table thead th { padding-top: 0.3rem; } }
+/* controls that don't fit one row: the rightmost buttons drop their words first (set by the widget script) */
+.rw-controls .rw-btn.rw-ico > span { display: none; }
+.rw-controls .rw-btn.rw-ico { padding-left: 0.6rem; padding-right: 0.6rem; }
+.recur-widget { min-width: 0; max-width: 100%; } .recur-widget > .rw-controls { min-width: 0; } /* the bar never grows past its card, so overflow turns buttons icon-only */
+.rw-controls .rw-btn.rw-ico { align-self: stretch; min-width: 2.4rem; justify-content: center; } /* icon-only buttons keep the row height */
+.rw-controls > .rw-pair { align-self: stretch; } .rw-controls > .rw-pair > .rw-btn { align-self: stretch; } /* pairs keep the row height too */
+.rw-controls.rw-tight .rw-full-btn { margin-left: 0; } /* once buttons go icon-only, Full window stays next to them */
+.recur-collapse > .recur-collapse-inner { min-width: 0; } /* the open footer never grows past its card */
+@media (max-width: 24rem) { .rw-controls { gap: 0.25rem; } .rw-controls .rw-btn.rw-ico { min-width: 2.2rem; padding-left: 0.5rem; padding-right: 0.5rem; } }
+/* full window on wide screens: side by side, update and table on the left (centred as a group), chart on the right */
+@media (min-width: 60rem) and (min-height: 32.01rem) {
+  .rw-full-inner { max-width: 88rem; }
+  .rw-full .recur-widget { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto 1fr; column-gap: 1.5rem; row-gap: 0; min-height: calc(100vh - 2.5rem); }
+  .rw-full .recur-widget > .rw-controls { grid-column: 1 / -1; grid-row: 1; }
+  .rw-full .recur-widget > .rw-stage { grid-column: 1; grid-row: 3; margin: 0 0 1rem; }
+  .rw-full .recur-widget > .rw-fig:has(.rw-table-wrap) { grid-column: 1; grid-row: 4; margin: 0; }
+  .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { grid-column: 2; grid-row: 2 / span 4; align-self: center; margin: 0; }
+  .rw-full .recur-widget > .rw-pad { grid-column: 1 / -1; grid-row: 6; }
+}
+@media (min-width: 60rem) and (min-height: 32.01rem) { .rw-full .rw-chart > svg.rw-svg { max-width: 36rem; } } /* wide full window: the chart scaled so its labels match the text beside it (~13px) */
+@media (min-width: 60rem) and (min-height: 32.01rem) { .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) { grid-row: 3 / span 2; align-self: stretch; display: flex; flex-direction: column; } .rw-full .recur-widget > .rw-fig:not(:has(.rw-table-wrap)) > .rw-chart { flex: 1; justify-content: center; } } /* wide full window: the chart box as tall as the two left boxes, chart centred inside */
+.rw-band.rw-snap { transition: none; } /* placed at once on layout changes */
