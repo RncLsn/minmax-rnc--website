@@ -226,17 +226,17 @@ function stepperState() {
   // clean timings, n_h 3 vs 2 divided out), MinMax S₄ eval time estimated from S₃. DeltaNet throughput on S₃/S₄:
   // its mean over the other tasks. (A task's optional `est` list marks bars as estimates with stripes and *.)
   const TASKS = [
-    { name: 'Long-term memory', paper: 'Latching', desc: 'Store and keep a value.', acc: { 'MinMax': 100, 'Mamba': 54, 'xLSTM-L': 8, 'mLSTM': 7, 'sLSTM': 28, 'DeltaNet': 8 },
+    { name: 'Long-term memory', paper: 'Latching', desc: 'Store and keep a value', acc: { 'MinMax': 100, 'Mamba': 54, 'xLSTM-L': 8, 'mLSTM': 7, 'sLSTM': 28, 'DeltaNet': 8 },
       thr: { 'MinMax': 1, 'Mamba': 0.297, 'xLSTM-L': 1.090, 'mLSTM': 0.103, 'sLSTM': 0, 'DeltaNet': 0.615 } },
-    { name: 'Ordered patterns', paper: 'Sequences', desc: 'Detect events that occur in a given order.', acc: { 'MinMax': 100, 'Mamba': 47, 'xLSTM-L': 47, 'mLSTM': 45, 'sLSTM': 47, 'DeltaNet': 17 },
+    { name: 'Ordered patterns', paper: 'Sequences', desc: 'Detect events that occur in a given order', acc: { 'MinMax': 100, 'Mamba': 47, 'xLSTM-L': 47, 'mLSTM': 45, 'sLSTM': 47, 'DeltaNet': 17 },
       thr: { 'MinMax': 1, 'Mamba': 0.908, 'xLSTM-L': 1.881, 'mLSTM': 0.186, 'sLSTM': 0, 'DeltaNet': 1.190 } },
-    { name: 'Recall', paper: 'Induction heads', desc: 'Retrieve what followed an earlier cue.', acc: { 'MinMax': 100, 'Mamba': 52, 'xLSTM-L': 5, 'mLSTM': 5, 'sLSTM': 4.5, 'DeltaNet': 4.5 },
+    { name: 'Recall', paper: 'Induction heads', desc: 'Retrieve what followed an earlier cue', acc: { 'MinMax': 100, 'Mamba': 52, 'xLSTM-L': 5, 'mLSTM': 5, 'sLSTM': 4.5, 'DeltaNet': 4.5 },
       thr: { 'MinMax': 1, 'Mamba': 0.279, 'xLSTM-L': 1.210, 'mLSTM': 0.084, 'sLSTM': 0, 'DeltaNet': 1.157 } },
     // S₃ and S₄: two half-height cards, stacked in one grid cell
-    { name: 'State tracking', paper: 'S₃', group: true, inlineDesc: 'Shuffles of 3 items.', half: true,
+    { name: 'State tracking', paper: 'S₃', group: true, inlineDesc: 'Shuffles of 3 items', half: true,
       acc: { 'MinMax': 100, 'DeltaProduct': 17.16, 'DeltaNet': 0 },
       thr: { 'MinMax': 1, 'DeltaProduct': 1.32, 'DeltaNet': 0.987 } },
-    { name: 'State tracking', paper: 'S₄', group: true, inlineDesc: 'Shuffles of 4 items.', half: true,
+    { name: 'State tracking', paper: 'S₄', group: true, inlineDesc: 'Shuffles of 4 items', half: true,
       acc: { 'MinMax': 100, 'DeltaProduct': 4.33, 'DeltaNet': 0 },
       thr: { 'MinMax': 1, 'DeltaProduct': 1.21, 'DeltaNet': 0.987 } },
   ];
