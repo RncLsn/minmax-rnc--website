@@ -415,7 +415,7 @@ table.compare { table-layout: fixed; }
 @media (max-width: 30rem) {
   .formula { padding-inline: 0.6rem; } /* phones: more room for the equations, which never scroll */
   .formula math.wide-only { display: none; }
-  .formula math.narrow-only { display: block math; }
+  .formula math.narrow-only { display: block; display: block math; }
 }
 /* "See more" at the end of a paragraph (main.js): a link-style button that shows the panel below */
 .see-more { display: inline-flex; align-items: center; gap: 0.2em; margin-left: 0; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 0.18em; white-space: nowrap; }
@@ -1033,7 +1033,7 @@ a.dl-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .recur-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); line-height: 1.25; }
 .recur-label-mm { color: var(--minmax-t); }
 .recur-eq { min-width: 0; overflow-x: auto; }
-.recur-eq math { display: block math; }
+.recur-eq math { display: block; display: block math; }
 .recur-card [data-dim-panel][hidden], .recur-card [data-notation-panel][hidden] { display: none; }
 /* stacked (arrow pointing down) when the two equations do not fit side by side: main.js measures and sets .stacked */
 .recur-card.stacked .recur-rows { grid-template-columns: 1fr; grid-template-areas: "l1" "e1" "arr" "l2" "e2"; }
@@ -1102,7 +1102,7 @@ a.dl-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .recur-eq .recur-desc { margin: 0.35rem 0 0.15rem; }
 .recur-card:is(.no-compare, .stacked) .recur-eq { width: 100%; max-width: 36rem; }
 .recur-card:is(.no-compare, .stacked) .recur-desc { max-width: none; }
-.recur-eq .recur-desc math { display: inline math; } /* inline symbols in the descriptions */
+.recur-eq .recur-desc math { display: inline; display: inline math; } /* inline symbols in the descriptions */
 .recur-eq > [data-notation-panel] { font-size: 1.22em; } /* equations clearly larger than the description text */
 /* recurrence card: each switch with a small label */
 .recur-controls .ctl { display: inline-flex; align-items: center; gap: 0.45rem; }
@@ -2097,7 +2097,7 @@ h3.results-sub .good { font-weight: 650; }
 /* with Latin Modern the one-line algebra formulas are wider: switch to their stacked versions up to 42rem */
 @media (max-width: 42rem) {
   .formula math.wide-only { display: none; }
-  .formula math.narrow-only { display: block math; }
+  .formula math.narrow-only { display: block; display: block math; }
 }
 /* full-width decorations (the sticky bars' bands reach ±100vmax) must not widen the page: clip sideways overflow
    (clip, not hidden: sticky positioning keeps working) */
