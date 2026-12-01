@@ -2445,3 +2445,5 @@ html.js .rnc-diagram .dg-title .dg-cap-lead { white-space: normal; text-align: c
 @media (max-width: 52rem) { .keywords .kw-break { display: none; } } /* the first four no longer share a row: plain wrapping */
 /* narrowest phones (≤ 20rem): the player's control row tightens so the full-window button stays inside the card */
 @media (max-width: 20rem) { .rw-controls { padding-left: 0.55rem; padding-right: 0.55rem; gap: 0.2rem; } }
+/* the box's take-away, always shown: centred under a hairline */
+.tech-pseudograd .pg-key { margin: 0.85rem 0 0.1rem; padding-top: 0.7rem; border-top: 1px solid var(--line); text-align: center; font-weight: 600; font-size: 1.03em; color: var(--link-accent); } /* in the title's colour */
