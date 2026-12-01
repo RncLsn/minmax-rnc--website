@@ -602,9 +602,10 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
     'openwebtext': { def: 'An open collection of web text, recreating the data GPT-2 was trained on; a standard benchmark for language modelling' },
     'gpt2': { def: 'A Transformer language model by OpenAI (2019); its 124M-parameter version is a standard baseline' },
     'linear-recurrence': { def: 'The update of Linear RNNs: the new state is a matrix times the old state, plus an input term' },
+    'minmax-recurrence': { def: 'The update of MinMax neurons: linear recurrence with the sum and product of the MinMax algebra, x_t = (r_t ⊗ x_{t−1}) ⊕ s_t', target: '#minmax-recurrence', targetLabel: 'See the recurrence' },
     'minmax-rncs': { def: 'MinMax Recurrent Neural Cascades: cascades of layers of MinMax recurrent neurons' },
     'feedforward-nets': { def: 'Neural networks such as MLPs', target: '#rnc-diagram', targetLabel: 'See the diagram' },
-    'minmax-algebra': { def: 'Max and min, written ⊕ and ⊗, used as the addition and multiplication of an algebra on numbers, vectors and matrices', target: '#recur-algebra', targetLabel: 'About the MinMax algebra' },
+    'minmax-algebra': { def: 'The addition ⊕ and multiplication ⊗ of the MinMax algebra: on numbers, max and min; on vectors and matrices, ⊕ works entry by entry and ⊗ is a matrix product built from max and min', target: '#recur-algebra', targetLabel: 'About the MinMax algebra' },
     'scalar-neurons': { def: 'MinMax recurrent neurons whose state is a single number', target: '#scalar-neurons', targetLabel: 'Go to scalar neurons' },
     'general-neurons': { def: 'MinMax recurrent neurons whose state is a vector of any dimension d', target: '#general-neurons', targetLabel: 'Go to general neurons' },
     'nonlinear-rnns': { def: 'Recurrent networks with a nonlinear state update, such as LSTMs and GRUs', target: '#arch-nonlinear', targetLabel: 'More on nonlinear RNNs' },
@@ -717,20 +718,24 @@ document.querySelectorAll('.prop-nav').forEach((nav) => {
   addEventListener('resize', () => { if (current) place(); });
 })();
 
-// Section 3 lead: "MinMax algebra" opens and closes the MinMax algebra box below it; "See less" at the
-// bottom of the box closes it too. Both drive the box's hidden "See more" toggle (animation, links).
+// Section 3 lead: a small "details" pill after the "MinMax algebra" tag opens and closes the MinMax algebra
+// box below it; "See less" at the bottom of the box closes it too. Both drive the box's hidden "See more" toggle (animation, links).
 // Without JS the words stay plain text and the box stays open.
 (function () {
   const driver = document.querySelector('.see-more-driver[aria-controls="recur-algebra"]');
   const term = document.querySelector('.alg-term');
   const panel = document.getElementById('recur-algebra');
   if (!driver || !term || !panel) return;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'alg-toggle';
+  // the words stay a tag (definition on hover / tap); a small "details" pill after them opens the box
+  // a text-level element with a button role (a <button> is an atomic box, which a no-break space cannot glue to)
+  const btn = document.createElement('span');
+  btn.setAttribute('role', 'button');
+  btn.tabIndex = 0;
+  btn.className = 'alg-pill';
+  btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); } });
   btn.setAttribute('aria-controls', 'recur-algebra');
-  btn.innerHTML = term.innerHTML + '<svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  term.replaceWith(btn);
+  btn.innerHTML = '<span>details</span><svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  term.after('\u00a0', btn); // a no-break space: the link stays with the last word, never alone on a line
   const sync = () => btn.setAttribute('aria-expanded', driver.getAttribute('aria-expanded') || 'false');
   new MutationObserver(sync).observe(driver, { attributes: true, attributeFilter: ['aria-expanded'] });
   sync();
