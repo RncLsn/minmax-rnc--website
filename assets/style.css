@@ -172,10 +172,10 @@ h1 {
 main section { padding: 4rem 1rem; }
 /* section numbers, matching the storyline steps */
 /* number hanging in the heading's left indent: wrapped lines align with the text, whatever the markup */
-h2:has(> .sec-n) { position: relative; padding-left: 1.48em; text-wrap: balance; } /* balanced breaks when a heading wraps */
+h2:has(> .sec-n) { position: relative; padding-left: 1.33em; text-wrap: balance; } /* balanced breaks when a heading wraps */
 @media (min-width: 52rem) { /* wide screens: the number hangs in the left margin, so headings keep their full width and align with the text */
   h2:has(> .sec-n) { padding-left: 0; }
-  h2 > .sec-n { left: -2.7em; } /* in the number's own (smaller) em: its width plus a gap */
+  h2 > .sec-n { left: -2.42em; } /* in the number's own (smaller) em: its width plus a gap */
 }
 .sec-n { position: absolute; left: 0; top: 0.2em; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--ours-bar); color: #1a1609; font-size: 0.55em; font-weight: 800; line-height: 1; letter-spacing: 0; }
 /* "Explore MinMax RNCs": the page's storyline under the hero, numbered steps joined by a line */
@@ -527,10 +527,10 @@ h2 .sec-sub { display: block; margin: 0.4rem 0 0.5rem; font-size: max(0.645em, 1
 /* title and subheader share a line when there is room (main.js marks that with .sub-inline), split by a thin amber rule */
 h2 .sec-t:has(> .sec-sub) { display: flex; flex-wrap: wrap; align-items: baseline; }
 h2.sub-inline .sec-sub { margin: 0; }
-h2.sub-inline .sec-sub::before { content: ""; display: inline-block; width: 2px; height: 1.05em; margin: 0 0.42em 0 0.65em; vertical-align: -0.15em; border-radius: 1px; background: var(--ours-bar); }
+h2.sub-inline .sec-sub::before { content: ""; display: inline-block; width: 2px; height: 1.05em; margin: 0 0.34em 0 0.65em; vertical-align: -0.15em; border-radius: 1px; background: var(--ours-bar); }
 h2:not(.sub-inline) .sec-sub::before { content: ""; display: inline-block; width: 2px; height: 1.05em; margin: 0 0.6em 0 0; vertical-align: -0.15em; border-radius: 1px; background: var(--ours-bar); } /* on a line of its own: the same amber rule, leading it */
-h2:not(.sub-inline) .sec-sub { position: relative; padding-left: calc(2px + 0.42em); } /* when it wraps, later lines align with the text after the rule */
-h2:not(.sub-inline) .sec-sub::before { position: absolute; left: 0; top: 0.15em; margin: 0; }
+h2:not(.sub-inline) .sec-sub { position: relative; padding-left: calc(2px + 0.34em); margin-left: calc(-2px - 0.34em); } /* the rule hangs in the margin: the subtitle's text starts under the title's first letter */ /* when it wraps, later lines align with the text after the rule */
+h2:not(.sub-inline) .sec-sub::before { position: absolute; left: 0; top: 0.17em; bottom: 0.17em; height: auto; margin: 0; } /* as tall as all its lines */
 
 .stepper {
   margin: 1.5rem 0;
@@ -2132,11 +2132,6 @@ nav.links.two-by-two > a { white-space: nowrap; }
 #properties .prop-nav.two-by-two a.dl-item .dl-icon { margin-left: auto; }
 /* very narrow phones: the property chips a touch smaller, so the 2 x 2 fits */
 @media (max-width: 380px) { .prop-nav .dl-item { font-size: 0.95rem; } #properties .prop-nav a.dl-item { padding-right: 0.55em; } }
-/* narrow screens, where the section number sits inline: a subtitle on its own line starts under the number,
-   aligned with the text below */
-@media (max-width: 52rem) {
-  h2:has(> .sec-n):not(.sub-inline) .sec-t > .sec-sub { margin-left: calc(-1.48 * clamp(1.6rem, 4vw, 2.2rem)); }
-}
 .storyline .good, h2 .sec-sub .good { font-weight: 650; } /* "100%": a little lighter */
 h3.results-sub .good { font-weight: 650; }
 /* with Latin Modern the one-line algebra formulas are wider: switch to their stacked versions up to 42rem */
