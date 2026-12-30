@@ -523,11 +523,14 @@ mpadded.op.classic { background: color-mix(in srgb, var(--classic-op) 16%, trans
 .formula mpadded.op, .stepper mpadded.op { margin-inline: 0.06em; } /* inside equations: a little tighter */
 h2 mpadded.op { padding-inline: 0.24em; margin-inline: 0.06em; } /* compact in headings, so they stay on one line */
 h2 math:has(mpadded.op) { font-size: 0.88em; vertical-align: 0.02em; }
-h2 .sec-sub { display: block; margin: 0.4rem 0 0.5rem; font-size: max(0.66em, 1.3rem); font-weight: 600; line-height: 1.35; color: var(--muted); } /* a heading's second line, in the storyline's words */
+h2 .sec-sub { display: block; margin: 0.4rem 0 0.5rem; font-size: max(0.645em, 1.27rem); font-weight: 600; line-height: 1.35; color: var(--muted); } /* a heading's second line, in the storyline's words */
 /* title and subheader share a line when there is room (main.js marks that with .sub-inline), split by a thin amber rule */
 h2 .sec-t:has(> .sec-sub) { display: flex; flex-wrap: wrap; align-items: baseline; }
 h2.sub-inline .sec-sub { margin: 0; }
-h2.sub-inline .sec-sub::before { content: ""; display: inline-block; width: 2px; height: 1.05em; margin: 0 0.6em 0 0.65em; vertical-align: -0.15em; border-radius: 1px; background: var(--ours-bar); }
+h2.sub-inline .sec-sub::before { content: ""; display: inline-block; width: 2px; height: 1.05em; margin: 0 0.42em 0 0.65em; vertical-align: -0.15em; border-radius: 1px; background: var(--ours-bar); }
+h2:not(.sub-inline) .sec-sub::before { content: ""; display: inline-block; width: 2px; height: 1.05em; margin: 0 0.6em 0 0; vertical-align: -0.15em; border-radius: 1px; background: var(--ours-bar); } /* on a line of its own: the same amber rule, leading it */
+h2:not(.sub-inline) .sec-sub { position: relative; padding-left: calc(2px + 0.42em); } /* when it wraps, later lines align with the text after the rule */
+h2:not(.sub-inline) .sec-sub::before { position: absolute; left: 0; top: 0.15em; margin: 0; }
 
 .stepper {
   margin: 1.5rem 0;
