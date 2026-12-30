@@ -149,11 +149,14 @@ h1 {
 .kw-dot { display: inline-block; margin: 0 0.35rem; opacity: 0.6; font-weight: 700; transform: scale(1.15); }
 .kw-dot-y { margin-left: 0.28rem; } /* optical: a Y leaves open space at its foot */
 @media (max-width: 56rem) { .keywords { grid-template-columns: auto; } }
-/* two per row: each group in a thin square box; the first column nearly as wide as the second */
+/* two per row, in equal columns: hairlines between the groups, fading at their ends, meeting at a small amber diamond */
 @media (min-width: 56.01rem) {
-  .keywords { width: fit-content; margin-inline: auto; grid-template-columns: minmax(22.2rem, auto) auto; column-gap: 1.75rem; row-gap: 0.9rem; }
-  .keywords > li { justify-content: center; padding: 0.55rem 0.75rem 0.6rem; border: 1px solid var(--muted); }
-  .keywords > li:nth-child(even) { padding-inline: 0.95rem; }
+  .keywords { position: relative; width: fit-content; margin-inline: auto; grid-template-columns: 1fr 1fr; column-gap: 0; row-gap: 0; }
+  .keywords > li { position: relative; justify-content: center; padding: 0.95rem 2.2rem 1rem; }
+  .keywords::before, .keywords::after { content: ""; position: absolute; pointer-events: none; opacity: 0.5; }
+  .keywords::before { left: 50%; top: 0.2rem; bottom: 0.2rem; width: 1px; background: linear-gradient(to bottom, transparent, var(--muted) 35%, var(--muted) 65%, transparent); }
+  .keywords::after { top: 50%; left: 6%; right: 6%; height: 1px; background: linear-gradient(to right, transparent, var(--muted) 30%, var(--muted) 70%, transparent); }
+  .keywords > li:first-child::after { content: ""; position: absolute; right: -4px; bottom: -4px; z-index: 1; width: 7px; height: 7px; transform: rotate(45deg); background: var(--ours-bar); filter: brightness(0.8); }
 }
 /* phones: a group's items one per line */
 @media (max-width: 30rem) { .kw-items { display: flex; flex-direction: column; align-items: center; } .kw-dot { display: none; } }
