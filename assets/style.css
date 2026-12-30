@@ -88,8 +88,15 @@ a { color: inherit; }
   background: var(--band);
   padding: 4.5rem 1rem 3rem;
   text-align: center;
+  /* fills the window, so no band of the next section shows below it; the arrow sits at its bottom */
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-.hero-inner { max-width: 68rem; margin: 0 auto; }
+.hero-inner { width: 100%; max-width: 68rem; margin: auto; }
+.hero h1 .t-line { display: block; } /* the title always on two lines, split after "Recurrent" */
 h1 {
   margin: 0;
   font-size: var(--title-size, 4.5rem);
@@ -101,7 +108,9 @@ h1 {
 /* title and tagline: one fixed size per breakpoint; the tagline is a share of the title,
    a little larger on smaller screens so it keeps its presence next to the heavy title */
 .hero { --title-size: 4.5rem; --tagline-ratio: 0.47; }
-@media (max-width: 52rem) { .hero { --title-size: 3.4rem; --tagline-ratio: 0.52; } }
+/* one column of keywords (below 896px): 60px title over a 29px tagline; below 704px, 52px over 27px */
+@media (max-width: 56rem) { .hero { --title-size: 3.75rem; --tagline-ratio: calc(29 / 60); } }
+@media (max-width: 44rem) { .hero { --title-size: 3.25rem; --tagline-ratio: calc(27 / 52); } }
 /* phones: more steps, so each can use the largest title that still keeps "MinMax Recurrent" on one line */
 @media (max-width: 32rem) { .hero { --title-size: 2.95rem; --tagline-ratio: 0.54; } }
 @media (max-width: 26.5rem) { .hero { --title-size: 2.6rem; --tagline-ratio: 0.56; } }
@@ -128,7 +137,8 @@ h1 {
   text-transform: uppercase;
 }
 .kw-items {
-  color: var(--muted);
+  color: var(--ink);
+  opacity: 0.85;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -142,7 +152,7 @@ h1 {
 /* two per row: each group in a thin square box; the first column nearly as wide as the second */
 @media (min-width: 56.01rem) {
   .keywords { width: fit-content; margin-inline: auto; grid-template-columns: minmax(22.2rem, auto) auto; column-gap: 1.75rem; row-gap: 0.9rem; }
-  .keywords > li { justify-content: center; padding: 0.55rem 0.75rem 0.6rem; border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); }
+  .keywords > li { justify-content: center; padding: 0.55rem 0.75rem 0.6rem; border: 1px solid var(--muted); }
   .keywords > li:nth-child(even) { padding-inline: 0.95rem; }
 }
 /* phones: a group's items one per line */
@@ -167,6 +177,59 @@ h1 {
   transition: background-color 0.15s;
 }
 .links a:hover { background: var(--chip-hover); }
+/* spacing between the hero's groups (title, tagline, keywords, buttons, author line), optically even:
+   measured on the text's main body rather than on ascender and descender tips */
+@media (min-width: 56.01rem) {
+  .hero { padding-top: calc(4.5rem + 8px); padding-bottom: calc(3rem - 5px); }
+  .tagline { margin-top: calc(1rem + 3px); }
+  .keywords { margin-top: calc(2.25rem + 0.08 * var(--title-size) + 5px); }
+  .links { margin-top: calc(3.15rem + 10px); }
+  .hero .hero-byline { margin-top: calc(2.7rem + 8px); }
+}
+@media (min-width: 32.01rem) and (max-width: 56rem) {
+  .hero { padding-top: calc(4.5rem - 32px); padding-bottom: calc(3rem - 3px); }
+  .tagline { margin-top: calc(1rem + 5px); }
+  .keywords { margin-top: calc(2.25rem + 0.08 * var(--title-size) - 5px); row-gap: 1.15rem; }
+  .links { margin-top: calc(2.5rem + 12px); }
+  .hero .hero-byline { margin-top: calc(2.7rem + 7px); }
+}
+/* the same widths on windows up to 820px tall: tighter gaps, so the hero and its arrow fit the window */
+@media (min-width: 32.01rem) and (max-width: 56rem) and (max-height: 820px) {
+  .tagline { margin-top: calc(1rem - 1px); }
+  .keywords { margin-top: calc(2.25rem + 0.08 * var(--title-size) - 15px); row-gap: 0.8rem; }
+  .links { margin-top: calc(2.5rem + 2px); }
+  .hero .hero-byline { margin-top: calc(2.7rem - 3px); }
+}
+/* phones: a compact hero that fits the visible screen */
+@media (max-width: 32rem) {
+  .hero { padding-top: calc(2.25rem - 4px); padding-bottom: 2rem; }
+  .tagline { margin-top: 0.6rem; }
+  .keywords { margin-top: 1.6rem; row-gap: 0.8rem; }
+  .kw-items { line-height: 1.5; }
+  .links { margin-top: 1.6rem; }
+  .hero .hero-byline { margin-top: 1.4rem; }
+}
+/* short phone screens (e.g. iPhone SE): tighter still */
+@media (max-width: 32rem) and (max-height: 600px) {
+  .hero { padding-top: 1.1rem; padding-bottom: 1.1rem; }
+  .tagline { margin-top: 0.4rem; }
+  .keywords { margin-top: 1.1rem; row-gap: 0.45rem; }
+  .kw-items { line-height: 1.35; }
+  .links { margin-top: 0.9rem; }
+  .hero .hero-byline { margin-top: 0.7rem; }
+}
+/* the arrow at the bottom of the hero: 44px under the author line and 29px above the edge (49px under it below 704px);
+   extra window height goes above the title, up to 760px tall, then is shared so the content stays near the middle */
+.hero .hero-more { flex: none; margin: 1.25rem auto -2rem; }
+@media (min-width: 32.01rem) {
+  .hero-inner { margin-bottom: 0; }
+  .hero .hero-more { order: 2; margin-top: 28px; margin-bottom: -30px; }
+  .hero::after { content: ""; order: 1; flex: 1 1 0; max-height: max(0px, (100svh - 760px) / 2); }
+}
+@media (min-width: 32.01rem) and (max-width: 56rem) { .hero .hero-more { margin-bottom: -29px; } }
+@media (min-width: 32.01rem) and (max-width: 44rem) { .hero .hero-more { margin-top: 30px; } }
+@media (max-width: 32rem) { .hero .hero-more { width: 2rem; height: 2rem; margin: 0.4rem auto -1.75rem; } }
+@media (max-width: 32rem) and (max-height: 600px) { .hero .hero-more { margin: 0.1rem auto -1.15rem; } }
 
 /* ---------- sections ---------- */
 main section { padding: 4rem 1rem; }
@@ -176,6 +239,9 @@ h2:has(> .sec-n) { position: relative; padding-left: 1.33em; text-wrap: balance;
 @media (min-width: 52rem) { /* wide screens: the number hangs in the left margin, so headings keep their full width and align with the text */
   h2:has(> .sec-n) { padding-left: 0; }
   h2 > .sec-n { left: -2.42em; } /* in the number's own (smaller) em: its width plus a gap */
+}
+@media (max-width: 52rem) { /* number inline: its circle as large as the vertical storyline's, centred on the first line */
+  h2:has(> .sec-n) { padding-left: calc(1.8rem + 0.8rem); }
 }
 .sec-n { position: absolute; left: 0; top: 0.2em; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--ours-bar); color: #1a1609; font-size: 0.55em; font-weight: 800; line-height: 1; letter-spacing: 0; }
 /* "Explore MinMax RNCs": the page's storyline under the hero, numbered steps joined by a line */
@@ -194,24 +260,30 @@ h2:has(> .sec-n) { position: relative; padding-left: 1.33em; text-wrap: balance;
 .storyline a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
 /* vertical timeline: when the five steps do not fit side by side (main.js measures it and sets .is-vertical);
    without JS, below 73rem */
+.storyline.is-vertical .wrap.wide { max-width: 46rem; } /* the reading column, centred, in line with the sections below */
 .storyline.is-vertical ol { grid-template-columns: 1fr; gap: 0.9rem; }
-.storyline.is-vertical ol::before { top: 0.5rem; bottom: 0.5rem; left: 1.0rem; right: auto; width: 2px; height: auto; }
-.storyline.is-vertical a { display: grid; grid-template-columns: 2.1rem 1fr; column-gap: 0.85rem; align-items: start; text-align: left; }
-.storyline.is-vertical .step-n { grid-row: 1 / span 2; }
-.storyline.is-vertical .step-t { margin-top: 0.15rem; }
+.storyline.is-vertical ol::before { content: none; }
+.storyline.is-vertical li { position: relative; }
+/* the joining line, one segment per step from its circle's centre to the next one's (the links have 0.2rem side padding) */
+.storyline.is-vertical li:not(:last-child)::before { content: ""; position: absolute; left: calc(0.2rem + 0.9rem - 1px); width: 2px; top: 0.9rem; bottom: calc(-0.9rem - 0.9rem); background: var(--ours-bar); }
+.storyline.is-vertical a { display: grid; grid-template-columns: 1.8rem 1fr; column-gap: 0.85rem; align-items: start; text-align: left; }
+.storyline.is-vertical .step-n { grid-row: 1 / span 2; width: 1.8rem; height: 1.8rem; font-size: 0.85rem; }
+.storyline.is-vertical .step-t { margin-top: 0.05rem; }
 @media (max-width: 73rem) {
+  html:not(.js) .storyline .wrap.wide { max-width: 46rem; }
   html:not(.js) .storyline ol { grid-template-columns: 1fr; gap: 0.9rem; }
-  html:not(.js) .storyline ol::before { top: 0.5rem; bottom: 0.5rem; left: 1.0rem; right: auto; width: 2px; height: auto; }
-  html:not(.js) .storyline a { display: grid; grid-template-columns: 2.1rem 1fr; column-gap: 0.85rem; align-items: start; text-align: left; }
-  html:not(.js) .storyline .step-n { grid-row: 1 / span 2; }
-  html:not(.js) .storyline .step-t { margin-top: 0.15rem; }
+  html:not(.js) .storyline ol::before { content: none; }
+  html:not(.js) .storyline li { position: relative; }
+  html:not(.js) .storyline li:not(:last-child)::before { content: ""; position: absolute; left: calc(0.2rem + 0.9rem - 1px); width: 2px; top: 0.9rem; bottom: calc(-0.9rem - 0.9rem); background: var(--ours-bar); }
+  html:not(.js) .storyline a { display: grid; grid-template-columns: 1.8rem 1fr; column-gap: 0.85rem; align-items: start; text-align: left; }
+  html:not(.js) .storyline .step-n { grid-row: 1 / span 2; width: 1.8rem; height: 1.8rem; font-size: 0.85rem; }
+  html:not(.js) .storyline .step-t { margin-top: 0.05rem; }
 }
-/* chevron under the steps: the page goes on below */
+/* chevron at the bottom of the hero: the page goes on below */
 .storyline-more { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; margin: 1.4rem auto 0; border-radius: 50%; color: var(--ink); animation: nudge 2.2s ease-in-out infinite; }
 .storyline-more:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .storyline-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @keyframes nudge { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(5px); } }
-.storyline { padding-bottom: 1.2rem; }
 @media (prefers-reduced-motion: reduce) { .storyline .step-n { transition: none; } .storyline-more { animation: none; } }
 main section:nth-of-type(even) { background: var(--card-head); }
 /* one column width for every section, set for reading: about 85 characters per line */
@@ -2119,7 +2191,7 @@ nav.links.two-by-two { grid-template-columns: repeat(2, max-content); } /* each 
 nav.links.two-by-two > a { white-space: nowrap; }
 /* the same 2 x 2 from CSS, below the width where the four chips stop sharing a row (about 640px plus padding):
    laid out from the first paint, so the chips do not jump when the script runs */
-@media (max-width: 42.5rem) {
+@media (max-width: 56rem) { /* wherever the keywords are in one column */
   .hero nav.links { display: grid; grid-template-columns: repeat(2, max-content); width: fit-content; margin-inline: auto; }
   .hero nav.links > a { justify-content: center; text-align: center; white-space: nowrap; }
 }
@@ -2484,3 +2556,6 @@ html.js .rnc-diagram .dg-title .dg-cap-lead { white-space: normal; text-align: c
 /* the box's take-away, always shown: centred under a hairline */
 .tech-pseudograd .pg-key { margin: 0.85rem 0 0.1rem; padding-top: 0.7rem; border-top: 1px solid var(--line); text-align: center; font-weight: 600; font-size: 1.03em; color: var(--link-accent); } /* in the title's colour */
 .rnc-diagram .dg-title .dg-cap-label { margin-right: 0; } /* centred on its own line */
+@media (max-width: 52rem) {
+  h2 > .sec-n { width: 1.8rem; height: 1.8rem; font-size: 0.85rem; top: calc((1.15 * clamp(1.6rem, 4vw, 2.2rem) - 1.8rem) / 2); }
+}
