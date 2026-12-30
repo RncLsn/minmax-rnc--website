@@ -86,7 +86,7 @@ a { color: inherit; }
 /* ---------- hero ---------- */
 .hero {
   background: var(--band);
-  padding: 4.5rem 1rem 4rem;
+  padding: 4.5rem 1rem 3rem;
   text-align: center;
 }
 .hero-inner { max-width: 68rem; margin: 0 auto; }
@@ -102,8 +102,11 @@ h1 {
    a little larger on smaller screens so it keeps its presence next to the heavy title */
 .hero { --title-size: 4.5rem; --tagline-ratio: 0.47; }
 @media (max-width: 52rem) { .hero { --title-size: 3.4rem; --tagline-ratio: 0.52; } }
-@media (max-width: 32rem) { .hero { --title-size: 2.65rem; --tagline-ratio: 0.53; } }
-@media (max-width: 24rem) { .hero { --title-size: 2.3rem; --tagline-ratio: 0.55; } }
+/* phones: more steps, so each can use the largest title that still keeps "MinMax Recurrent" on one line */
+@media (max-width: 32rem) { .hero { --title-size: 2.95rem; --tagline-ratio: 0.54; } }
+@media (max-width: 26.5rem) { .hero { --title-size: 2.6rem; --tagline-ratio: 0.56; } }
+@media (max-width: 24rem) { .hero { --title-size: 2.4rem; --tagline-ratio: 0.56; } }
+@media (max-width: 21rem) { .hero { --title-size: 2.2rem; --tagline-ratio: 0.55; } }
 .tagline { margin: 1rem 0 0; font-size: calc(var(--tagline-ratio) * var(--title-size)); }
 /* keywords: four groups (one per property), two by two; one per row on narrower screens */
 .keywords {
@@ -136,6 +139,12 @@ h1 {
 .kw-dot { display: inline-block; margin: 0 0.35rem; opacity: 0.6; font-weight: 700; transform: scale(1.15); }
 .kw-dot-y { margin-left: 0.28rem; } /* optical: a Y leaves open space at its foot */
 @media (max-width: 56rem) { .keywords { grid-template-columns: auto; } }
+/* two per row: each group in a thin square box; the first column nearly as wide as the second */
+@media (min-width: 56.01rem) {
+  .keywords { width: fit-content; margin-inline: auto; grid-template-columns: minmax(22.2rem, auto) auto; column-gap: 1.75rem; row-gap: 0.9rem; }
+  .keywords > li { justify-content: center; padding: 0.55rem 0.75rem 0.6rem; border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); }
+  .keywords > li:nth-child(even) { padding-inline: 0.95rem; }
+}
 /* phones: a group's items one per line */
 @media (max-width: 30rem) { .kw-items { display: flex; flex-direction: column; align-items: center; } .kw-dot { display: none; } }
 .links {
@@ -143,15 +152,16 @@ h1 {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.55rem;
-  margin-top: 2rem;
+  margin-top: 2.5rem;
 }
+@media (min-width: 56.01rem) { .links { margin-top: 3.15rem; } } /* after the boxed keywords: as much space as above them */
 .links a { /* secondary to the title and tagline: compact chips */
-  padding: 0.45rem 0.95rem;
-  font-size: 0.88rem;
+  padding: 0.47rem 1rem;
+  font-size: 0.92rem;
   border-radius: 999px;
   background: var(--chip-bg);
   color: var(--chip-ink);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   text-decoration: none;
   transition: background-color 0.15s;
@@ -783,7 +793,8 @@ pre.bib {
   text-align: center;
 }
 footer.byline { padding: 2rem 1rem; background: var(--band); }
-.hero-byline { margin: 2.2rem 0 0; }
+.hero-byline { margin: 2.7rem 0 0; font-size: 0.94rem; }
+.hero-byline .label { font-size: 0.78rem; }
 .byline .item { display: inline-flex; align-items: baseline; gap: 0.6em; }
 .byline .sep { margin: 0 0.2em; }
 .byline .label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; }
@@ -2103,6 +2114,12 @@ nav.links.two-by-two { display: grid; grid-template-columns: repeat(2, 1fr); wid
 nav.links.two-by-two > a { justify-content: center; text-align: center; }
 nav.links.two-by-two { grid-template-columns: repeat(2, max-content); } /* each column as wide as its widest chip: aligned 2 x 2, labels on one line */
 nav.links.two-by-two > a { white-space: nowrap; }
+/* the same 2 x 2 from CSS, below the width where the four chips stop sharing a row (about 640px plus padding):
+   laid out from the first paint, so the chips do not jump when the script runs */
+@media (max-width: 42.5rem) {
+  .hero nav.links { display: grid; grid-template-columns: repeat(2, max-content); width: fit-content; margin-inline: auto; }
+  .hero nav.links > a { justify-content: center; text-align: center; white-space: nowrap; }
+}
 /* section 4's chips in 2 x 2: icon and name on the left, the check pinned to the right edge, so checks line up */
 #properties .prop-nav.two-by-two a.dl-item { justify-content: flex-start; }
 #properties .prop-nav.two-by-two a.dl-item::after { margin-left: auto; }
@@ -2316,8 +2333,8 @@ html.rw-full-open, html.rw-full-open body { overflow: hidden; }
 .rw-band.rw-snap { transition: none; } /* placed at once on layout changes */
 /* the narrowest phones (~320px): the hero and property chips never run past the screen edge */
 @media (max-width: 22rem) {
-  nav.links.two-by-two { grid-template-columns: repeat(2, minmax(0, max-content)); max-width: 100%; }
-  nav.links.two-by-two > a { white-space: normal; padding-inline: 0.6rem; }
+  nav.links.two-by-two, .hero nav.links { grid-template-columns: repeat(2, minmax(0, max-content)); max-width: 100%; }
+  nav.links.two-by-two > a, .hero nav.links > a { white-space: normal; padding-inline: 0.6rem; }
   .prop-nav.two-by-two { max-width: 100%; }
   .prop-nav .dl-item { font-size: 0.88rem; }
   #properties .prop-nav a.dl-item { padding-left: 0.5em; padding-right: 0.45em; }
